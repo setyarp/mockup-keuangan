@@ -104,10 +104,10 @@ export const GeneratorTagihan = () => {
       return jenisIuranPFK.includes("POLRI") ? "Pensiun POLRI" : "Pensiun TNI";
     }
     if (selectedProgram === "JKK") {
-      return jenisIuranPFK === "JKK_TNI" ? "JKK TNI" : "JKK POLRI";
+      return "JKK (TNI & POLRI)";
     }
     if (selectedProgram === "JKM") {
-      return jenisIuranPFK === "JKM_TNI" ? "JKM TNI" : "JKM POLRI";
+      return "JKM (TNI & POLRI)";
     }
     return selectedProgram;
   };
@@ -119,6 +119,12 @@ export const GeneratorTagihan = () => {
       const isPolri = jenisIuranPFK.includes("POLRI");
       const halProgram = isTHT ? (isPolri ? "THT POLRI" : "THT TNI") : (isPolri ? "Pensiun POLRI" : "Dapen TNI");
       return `Tagihan/Permintaan Pembayaran Dana PFK ${isTHT ? "3,25%" : "4,75%"} untuk ${halProgram} s.d. Tanggal 10 Mei 2026`;
+    }
+    if (selectedProgram === "JKK") {
+      return "Tagihan Iuran JKK (0,62%) Prajurit TNI & Anggota POLRI Periode Juli 2026";
+    }
+    if (selectedProgram === "JKM") {
+      return "Tagihan Iuran JKM (0,81%) Prajurit TNI & Anggota POLRI Periode Juli 2026";
     }
     return `Tagihan Iuran ${getProgramDisplayName()} Periode Juli 2026`;
   };
@@ -199,39 +205,23 @@ export const GeneratorTagihan = () => {
         setDokumenName("SKP-PFK_Kemenkeu_Mei2026_THT_POLRI.pdf");
       }
     } else if (selectedProgram === "JKK") {
+      // 1 Surat Tagihan Resmi untuk Keseluruhan JKK (TNI & POLRI)
       setNoSurat("S-1198/KU.06.06/KMR.N/IX/2026");
-      if (jenisIuranPFK === "JKK_TNI") {
-        setNominal("1510000000"); // 8.208 peserta x 0,62%
-        setDokumenFile(null);
-        setDokumenName("Rekap_Iuran_JKK_TNI_Juli2026.pdf");
-        setNoNotaDinas("ND-108/KEP/VII/2026");
-        setNotaDinasFileName("Nota_Dinas_Divisi_Kepesertaan_JKK_TNI.pdf");
-        setNoSPDipa("SP-DIPA-023.01.2.690523/2026");
-      } else {
-        setNominal("1120000000"); // 6.120 peserta x 0,62%
-        setDokumenFile(null);
-        setDokumenName("Rekap_Iuran_JKK_POLRI_Juli2026.pdf");
-        setNoNotaDinas("ND-109/KEP/VII/2026");
-        setNotaDinasFileName("Nota_Dinas_Divisi_Kepesertaan_JKK_POLRI.pdf");
-        setNoSPDipa("SP-DIPA-023.01.2.690524/2026");
-      }
+      setNominal("2630000000"); // Total: TNI Rp 1.510.000.000 (8.208 org) + POLRI Rp 1.120.000.000 (6.120 org)
+      setDokumenFile(null);
+      setDokumenName("Rekap_Iuran_JKK_TNI_POLRI_Juli2026.pdf");
+      setNoNotaDinas("ND-108/KEP/VII/2026");
+      setNotaDinasFileName("Nota_Dinas_Divisi_Kepesertaan_JKK.pdf");
+      setNoSPDipa("SP-DIPA-023.01.2.690523/2026");
     } else if (selectedProgram === "JKM") {
+      // 1 Surat Tagihan Resmi untuk Keseluruhan JKM (TNI & POLRI)
       setNoSurat("S-1199/KU.06.06/KMR.N/IX/2026");
-      if (jenisIuranPFK === "JKM_TNI") {
-        setNominal("1270000000"); // 8.208 peserta x 0,81%
-        setDokumenFile(null);
-        setDokumenName("Rekap_Iuran_JKM_TNI_Juli2026.pdf");
-        setNoNotaDinas("ND-110/KEP/VII/2026");
-        setNotaDinasFileName("Nota_Dinas_Divisi_Kepesertaan_JKM_TNI.pdf");
-        setNoSPDipa("SP-DIPA-023.01.2.690525/2026");
-      } else {
-        setNominal("940000000"); // 6.120 peserta x 0,81%
-        setDokumenFile(null);
-        setDokumenName("Rekap_Iuran_JKM_POLRI_Juli2026.pdf");
-        setNoNotaDinas("ND-111/KEP/VII/2026");
-        setNotaDinasFileName("Nota_Dinas_Divisi_Kepesertaan_JKM_POLRI.pdf");
-        setNoSPDipa("SP-DIPA-023.01.2.690526/2026");
-      }
+      setNominal("2210000000"); // Total: TNI Rp 1.270.000.000 (8.208 org) + POLRI Rp 940.000.000 (6.120 org)
+      setDokumenFile(null);
+      setDokumenName("Rekap_Iuran_JKM_TNI_POLRI_Juli2026.pdf");
+      setNoNotaDinas("ND-110/KEP/VII/2026");
+      setNotaDinasFileName("Nota_Dinas_Divisi_Kepesertaan_JKM.pdf");
+      setNoSPDipa("SP-DIPA-023.01.2.690525/2026");
     }
   }, [selectedProgram, jenisIuranPFK, nextNoUrutJKK_JKM]);
 
@@ -272,15 +262,13 @@ export const GeneratorTagihan = () => {
         curDok = `SKP-PFK_Kemenkeu_Mei2026_${jenisIuranPFK}.pdf`;
       }
     } else if (selectedProgram === "JKK") {
-      const isPolri = jenisIuranPFK === "JKK_POLRI";
       if (!curNoSurat) curNoSurat = "S-1198/KU.06.06/KMR.N/IX/2026";
-      if (!curNominal || Number(curNominal) <= 0) curNominal = isPolri ? "1120000000" : "1510000000";
-      if (!curDok) curDok = `Rekap_Iuran_JKK_${isPolri ? "POLRI" : "TNI"}_Juli2026.pdf`;
+      if (!curNominal || Number(curNominal) <= 0) curNominal = "2630000000";
+      if (!curDok) curDok = "Rekap_Iuran_JKK_TNI_POLRI_Juli2026.pdf";
     } else if (selectedProgram === "JKM") {
-      const isPolri = jenisIuranPFK === "JKM_POLRI";
       if (!curNoSurat) curNoSurat = "S-1199/KU.06.06/KMR.N/IX/2026";
-      if (!curNominal || Number(curNominal) <= 0) curNominal = isPolri ? "940000000" : "1270000000";
-      if (!curDok) curDok = `Rekap_Iuran_JKM_${isPolri ? "POLRI" : "TNI"}_Juli2026.pdf`;
+      if (!curNominal || Number(curNominal) <= 0) curNominal = "2210000000";
+      if (!curDok) curDok = "Rekap_Iuran_JKM_TNI_POLRI_Juli2026.pdf";
     }
 
     const nomValue = Number(curNominal);
@@ -336,25 +324,41 @@ export const GeneratorTagihan = () => {
       }
       skpDetails = { noSurat: curNoSurat, tglSurat: new Date().toLocaleDateString("id-ID", { day: "numeric", month: "long", year: "numeric" }), fileName: curDok, nominal: formatRupiah(nomValue) };
     } else if (selectedProgram === "JKK") {
-      const isPolri = jenisIuranPFK === "JKK_POLRI";
-      programName = isPolri ? "JKK POLRI" : "JKK TNI";
-      matraName = isPolri ? "POLRI" : "TNI & Kemhan";
-      porsiKet = `Iuran JKK (${isPolri ? "POLRI" : "TNI"} 0,62%)`;
-      items = [{
-        jenis: `Iuran JKK (0,62% Basis Gaji Pokok ${isPolri ? "Anggota POLRI & PNS Polri" : "Prajurit TNI & ASN Kemhan"})`,
-        peserta: isPolri ? "6.120" : "8.208",
-        nominal: formatRupiah(nomValue)
-      }];
+      programName = "JKK (TNI & POLRI)";
+      matraName = "TNI, Kemhan & POLRI";
+      porsiKet = "Iuran JKK Keseluruhan (TNI & POLRI 0,62%)";
+      const tniNom = 1510000000;
+      const polriNom = nomValue > tniNom ? nomValue - tniNom : 1120000000;
+      items = [
+        {
+          jenis: "Iuran JKK (0,62% Basis Gaji Pokok Prajurit TNI & ASN Kemhan)",
+          peserta: "8.208",
+          nominal: formatRupiah(tniNom)
+        },
+        {
+          jenis: "Iuran JKK (0,62% Basis Gaji Pokok Anggota POLRI & PNS Polri)",
+          peserta: "6.120",
+          nominal: formatRupiah(polriNom)
+        }
+      ];
     } else if (selectedProgram === "JKM") {
-      const isPolri = jenisIuranPFK === "JKM_POLRI";
-      programName = isPolri ? "JKM POLRI" : "JKM TNI";
-      matraName = isPolri ? "POLRI" : "TNI & Kemhan";
-      porsiKet = `Iuran JKM (${isPolri ? "POLRI" : "TNI"} 0,81%)`;
-      items = [{
-        jenis: `Iuran JKM (0,81% Basis Gaji Pokok ${isPolri ? "Anggota POLRI & PNS Polri" : "Prajurit TNI & ASN Kemhan"})`,
-        peserta: isPolri ? "6.120" : "8.208",
-        nominal: formatRupiah(nomValue)
-      }];
+      programName = "JKM (TNI & POLRI)";
+      matraName = "TNI, Kemhan & POLRI";
+      porsiKet = "Iuran JKM Keseluruhan (TNI & POLRI 0,81%)";
+      const tniNom = 1270000000;
+      const polriNom = nomValue > tniNom ? nomValue - tniNom : 940000000;
+      items = [
+        {
+          jenis: "Iuran JKM (0,81% Basis Gaji Pokok Prajurit TNI & ASN Kemhan)",
+          peserta: "8.208",
+          nominal: formatRupiah(tniNom)
+        },
+        {
+          jenis: "Iuran JKM (0,81% Basis Gaji Pokok Anggota POLRI & PNS Polri)",
+          peserta: "6.120",
+          nominal: formatRupiah(polriNom)
+        }
+      ];
     }
 
     const todayStr = new Date().toLocaleDateString("id-ID", { day: "numeric", month: "long", year: "numeric" });
@@ -851,67 +855,34 @@ export const GeneratorTagihan = () => {
     {
       id: "JKK-001",
       program: "JKK",
-      danaType: "JKK_POLRI",
-      namaDana: "JKK POLRI",
-      jenisIuran: "Iuran JKK Anggota POLRI & PNS Polri (0,62%)",
+      danaType: "JKK_ALL",
+      namaDana: "JKK (TNI & POLRI)",
+      jenisIuran: "Iuran JKK Prajurit TNI & Anggota POLRI (0,62%)",
       kodeTarif: "0,62% Basis Gaji Pokok",
-      matraUtama: "POLRI (6.120 Personel)",
+      matraUtama: "TNI, Kemhan & POLRI (14.328 Personel)",
       noSuratTagihan: "002/ASABRI/TGH-JKK/VII/2026",
       tglSuratTagihan: "25 Juli 2026",
       tglSuratDiterima: "26 Juli 2026",
       tglTerimaDana: "",
       bankTujuan: "Bank Mandiri - Rek. Giro Penampungan Iuran Kemenkeu",
       noSP2D: "",
-      nominalTagihan: 1120000000,
-      nominalDiterima: 1120000000,
-      peserta: 6120,
+      nominalTagihan: 2630000000,
+      nominalDiterima: 2630000000,
+      peserta: 14328,
       statusDana: "Dana Belum Diterima",
       statusTagihan: "Dana Belum Diterima",
       statusProses: "Dalam Monitoring",
       noNotaDinas: "ND-084/ASABRI/KEP/VII/2026",
-      namaNotaDinas: "Nota_Dinas_Divisi_Kepesertaan_JKK_POLRI.pdf",
+      namaNotaDinas: "Nota_Dinas_Divisi_Kepesertaan_JKK.pdf",
       noSPDipa: "SP-DIPA-023.01.2.690523/2026",
       namaPejabat: "HELMI I. SATRIYONO",
       jabatan: "DIREKTUR KEUANGAN DAN MANAJEMEN RISIKO",
+      rincianSplit: "TNI (8.208 org): Rp 1.510.000.000 • POLRI (6.120 org): Rp 1.120.000.000",
       riwayatStatus: [
         {
           tanggal: "25 Juli 2026",
           status: "Dana Belum Diterima",
-          catatan: "Surat tagihan 002/ASABRI/TGH-JKK/VII/2026 diterbitkan ke Kemenkeu (menunggu pencairan SP2D)",
-          user: "HELMI I. SATRIYONO"
-        }
-      ]
-    },
-    {
-      id: "JKK-002",
-      program: "JKK",
-      danaType: "JKK_TNI",
-      namaDana: "JKK TNI",
-      jenisIuran: "Iuran JKK Prajurit TNI & ASN Kemhan (0,62%)",
-      kodeTarif: "0,62% Basis Gaji Pokok",
-      matraUtama: "TNI & Kemhan (8.208 Personel)",
-      noSuratTagihan: "003/ASABRI/TGH-JKK/VII/2026",
-      tglSuratTagihan: "25 Juli 2026",
-      tglSuratDiterima: "",
-      tglTerimaDana: "",
-      bankTujuan: "Bank Mandiri - Rek. Giro Penampungan Iuran Kemenkeu",
-      noSP2D: "",
-      nominalTagihan: 1510000000,
-      nominalDiterima: 1510000000,
-      peserta: 8208,
-      statusDana: "Surat Belum Diterima",
-      statusTagihan: "Surat Belum Diterima",
-      statusProses: "Dalam Monitoring",
-      noNotaDinas: "ND-085/ASABRI/KEP/VII/2026",
-      namaNotaDinas: "Nota_Dinas_Divisi_Kepesertaan_JKK_TNI.pdf",
-      noSPDipa: "SP-DIPA-023.01.2.690524/2026",
-      namaPejabat: "HELMI I. SATRIYONO",
-      jabatan: "DIREKTUR KEUANGAN DAN MANAJEMEN RISIKO",
-      riwayatStatus: [
-        {
-          tanggal: "25 Juli 2026",
-          status: "Surat Belum Diterima",
-          catatan: "Surat tagihan 003/ASABRI/TGH-JKK/VII/2026 diterbitkan ke Kemenkeu (menunggu tanda terima surat)",
+          catatan: "Surat tagihan 002/ASABRI/TGH-JKK/VII/2026 (JKK TNI & POLRI 0,62%) diterbitkan ke Kemenkeu",
           user: "HELMI I. SATRIYONO"
         }
       ]
@@ -922,67 +893,34 @@ export const GeneratorTagihan = () => {
     {
       id: "JKM-001",
       program: "JKM",
-      danaType: "JKM_POLRI",
-      namaDana: "JKM POLRI",
-      jenisIuran: "Iuran JKM Anggota POLRI & PNS Polri (0,81%)",
+      danaType: "JKM_ALL",
+      namaDana: "JKM (TNI & POLRI)",
+      jenisIuran: "Iuran JKM Prajurit TNI & Anggota POLRI (0,81%)",
       kodeTarif: "0,81% Basis Gaji Pokok",
-      matraUtama: "POLRI (6.120 Personel)",
+      matraUtama: "TNI, Kemhan & POLRI (14.328 Personel)",
       noSuratTagihan: "004/ASABRI/TGH-JKM/VII/2026",
       tglSuratTagihan: "25 Juli 2026",
       tglSuratDiterima: "26 Juli 2026",
       tglTerimaDana: "",
       bankTujuan: "Bank Mandiri - Rek. Giro Penampungan Iuran Kemenkeu",
       noSP2D: "",
-      nominalTagihan: 940000000,
-      nominalDiterima: 940000000,
-      peserta: 6120,
+      nominalTagihan: 2210000000,
+      nominalDiterima: 2210000000,
+      peserta: 14328,
       statusDana: "Dana Belum Diterima",
       statusTagihan: "Dana Belum Diterima",
       statusProses: "Dalam Monitoring",
       noNotaDinas: "ND-086/ASABRI/KEP/VII/2026",
-      namaNotaDinas: "Nota_Dinas_Divisi_Kepesertaan_JKM_POLRI.pdf",
+      namaNotaDinas: "Nota_Dinas_Divisi_Kepesertaan_JKM.pdf",
       noSPDipa: "SP-DIPA-023.01.2.690525/2026",
       namaPejabat: "HELMI I. SATRIYONO",
       jabatan: "DIREKTUR KEUANGAN DAN MANAJEMEN RISIKO",
+      rincianSplit: "TNI (8.208 org): Rp 1.270.000.000 • POLRI (6.120 org): Rp 940.000.000",
       riwayatStatus: [
         {
           tanggal: "25 Juli 2026",
           status: "Dana Belum Diterima",
-          catatan: "Surat tagihan 004/ASABRI/TGH-JKM/VII/2026 diterbitkan ke Kemenkeu (menunggu pencairan SP2D)",
-          user: "HELMI I. SATRIYONO"
-        }
-      ]
-    },
-    {
-      id: "JKM-002",
-      program: "JKM",
-      danaType: "JKM_TNI",
-      namaDana: "JKM TNI",
-      jenisIuran: "Iuran JKM Prajurit TNI & ASN Kemhan (0,81%)",
-      kodeTarif: "0,81% Basis Gaji Pokok",
-      matraUtama: "TNI & Kemhan (8.208 Personel)",
-      noSuratTagihan: "005/ASABRI/TGH-JKM/VII/2026",
-      tglSuratTagihan: "25 Juli 2026",
-      tglSuratDiterima: "",
-      tglTerimaDana: "",
-      bankTujuan: "Bank Mandiri - Rek. Giro Penampungan Iuran Kemenkeu",
-      noSP2D: "",
-      nominalTagihan: 1270000000,
-      nominalDiterima: 1270000000,
-      peserta: 8208,
-      statusDana: "Surat Belum Diterima",
-      statusTagihan: "Surat Belum Diterima",
-      statusProses: "Dalam Monitoring",
-      noNotaDinas: "ND-087/ASABRI/KEP/VII/2026",
-      namaNotaDinas: "Nota_Dinas_Divisi_Kepesertaan_JKM_TNI.pdf",
-      noSPDipa: "SP-DIPA-023.01.2.690526/2026",
-      namaPejabat: "HELMI I. SATRIYONO",
-      jabatan: "DIREKTUR KEUANGAN DAN MANAJEMEN RISIKO",
-      riwayatStatus: [
-        {
-          tanggal: "25 Juli 2026",
-          status: "Surat Belum Diterima",
-          catatan: "Surat tagihan 005/ASABRI/TGH-JKM/VII/2026 diterbitkan ke Kemenkeu (menunggu tanda terima surat)",
+          catatan: "Surat tagihan 004/ASABRI/TGH-JKM/VII/2026 (JKM TNI & POLRI 0,81%) diterbitkan ke Kemenkeu",
           user: "HELMI I. SATRIYONO"
         }
       ]
@@ -1713,8 +1651,8 @@ export const GeneratorTagihan = () => {
                     const val = e.target.value;
                     setSelectedProgram(val);
                     if (val === "THT_PENSIUN") setJenisIuranPFK("THT_POLRI");
-                    else if (val === "JKK") setJenisIuranPFK("JKK_POLRI");
-                    else if (val === "JKM") setJenisIuranPFK("JKM_POLRI");
+                    else if (val === "JKK") setJenisIuranPFK("JKK_ALL");
+                    else if (val === "JKM") setJenisIuranPFK("JKM_ALL");
                   }}
                   style={{
                     width: "100%",
@@ -1779,17 +1717,21 @@ export const GeneratorTagihan = () => {
                           <option value="PENSIUN_TNI">Pensiun TNI (4,75%)</option>
                         </>
                       ) : selectedProgram === "JKK" ? (
-                        <>
-                          <option value="JKK_POLRI">JKK Polri</option>
-                          <option value="JKK_TNI">JKK TNI</option>
-                        </>
+                        <option value="JKK_ALL">JKK Keseluruhan (TNI & POLRI — 0,62%)</option>
                       ) : (
-                        <>
-                          <option value="JKM_POLRI">JKM Polri</option>
-                          <option value="JKM_TNI">JKM TNI</option>
-                        </>
+                        <option value="JKM_ALL">JKM Keseluruhan (TNI & POLRI — 0,81%)</option>
                       )}
                     </select>
+                    {(selectedProgram === "JKK" || selectedProgram === "JKM") && (
+                      <div style={{ fontSize: 11, color: "#1E40AF", marginTop: 4, display: "flex", alignItems: "center", gap: 4 }}>
+                        <span>ℹ️</span>
+                        <span>
+                          {selectedProgram === "JKK"
+                            ? "1 Surat Tagihan mencakup Prajurit TNI (8.208 org • Rp 1,51 M) & Anggota POLRI (6.120 org • Rp 1,12 M)"
+                            : "1 Surat Tagihan mencakup Prajurit TNI (8.208 org • Rp 1,27 M) & Anggota POLRI (6.120 org • Rp 940 Jt)"}
+                        </span>
+                      </div>
+                    )}
                   </div>
 
                   {/* FIELD 2: NOMOR SURAT (FREETEXT UNTUK SEMUA PROGRAM PENAGIHAN) */}
@@ -2485,9 +2427,7 @@ export const GeneratorTagihan = () => {
                       color: COLORS.gray800
                     }}
                   >
-                    <option value="Semua">Semua Dana JKK (JKK Polri & JKK TNI)</option>
-                    <option value="JKK_POLRI">JKK POLRI</option>
-                    <option value="JKK_TNI">JKK TNI</option>
+                    <option value="Semua">Semua Tagihan JKK (TNI & POLRI)</option>
                   </select>
                 </div>
               )}
@@ -2508,9 +2448,7 @@ export const GeneratorTagihan = () => {
                       color: COLORS.gray800
                     }}
                   >
-                    <option value="Semua">Semua Dana JKM (JKM Polri & JKM TNI)</option>
-                    <option value="JKM_POLRI">JKM POLRI</option>
-                    <option value="JKM_TNI">JKM TNI</option>
+                    <option value="Semua">Semua Tagihan JKM (TNI & POLRI)</option>
                   </select>
                 </div>
               )}

@@ -41,31 +41,19 @@ export const RekonsiliasiJKKJKM = ({
   // Dropdown Program switcher di header
   const [showProgDropdown, setShowProgDropdown] = useState(false);
 
-  // Tab utama: 'A' (Penerimaan Dana) atau 'B' (Rekon Triwulan)
-  const [tab, setTab] = useState("A");
-
-  const [searchTerm, setSearchTerm] = useState("");
-
-  // Accordion status per triwulan di Tab A
-  const [openGroups, setOpenGroups] = useState({ 4: true, 3: true, 2: false, 1: false });
-
   // State penyimpanan per program
   const [savedJKM, setSavedJKM] = useState({});
   const [savedJKK, setSavedJKK] = useState({});
   const [issuedJKM, setIssuedJKM] = useState(false);
   const [issuedJKK, setIssuedJKK] = useState(false);
 
-  // State Triwulan aktif di Tab B: 1 | 2 | 3 | 4
+  // State Triwulan aktif: 1 | 2 | 3 | 4
   const [selectedQuarter, setSelectedQuarter] = useState(3);
-  // Wizard Step di Tab B: 1 | 2 | 3
+  // Wizard Step: 1 | 2 | 3
   const [step, setStep] = useState(1);
 
   // Toast notification
   const [toast, setToast] = useState("");
-
-  // Slide-over Drawer
-  const [drawerRowId, setDrawerRowId] = useState(null);
-  const [form, setForm] = useState({ sp2d: "", tgl: "", fT: "", fP: "" });
 
   // =========================================================================
   // HELPER FORMATTING & WARNA
@@ -245,128 +233,7 @@ export const RekonsiliasiJKKJKM = ({
   const QI = { 1: qInfo(1), 2: qInfo(2), 3: qInfo(3), 4: qInfo(4) };
   const readyCount = [1, 2, 3, 4].filter((q) => QI[q].status === "siap").length;
 
-  // View row helper
-  const rowView = (r) => {
-    const tag = r.tT + r.tP;
-    const cair = r.dT != null;
-    const dana = cair ? r.dT + r.dP : null;
-    const diff = cair ? dana - tag : null;
-    const locked =
-      (QI[r.q].status === "selesai" && r.kind === "reg") ||
-      (r.kind === "kr" && cair && r.q === 2);
-    const sk = !cair ? "wait" : diff === 0 ? "ok" : dk(diff);
-    const sl = !cair ? "Menunggu dana" : diff === 0 ? "Cair · cocok" : "Cair · selisih";
-
-    return {
-      id: r.id,
-      per: r.per,
-      st: r.st,
-      nd: r.nd,
-      cair,
-      raw: r,
-      kindLabel: r.kind === "kr" ? "Kekurangan · TNI" : "Reguler",
-      kindStyle:
-        r.kind === "kr"
-          ? {
-              fontSize: 11,
-              fontWeight: 700,
-              padding: "2px 8px",
-              borderRadius: 6,
-              background: "#FFF1E0",
-              color: "#9A4A00"
-            }
-          : {
-              fontSize: 11,
-              fontWeight: 600,
-              padding: "2px 8px",
-              borderRadius: 6,
-              background: "#EEF1F6",
-              color: "#46536A"
-            },
-      tagText: fmt(tag),
-      tagSplit: r.tP ? `TNI ${fmt(r.tT)} · POLRI ${fmt(r.tP)}` : `TNI ${fmt(r.tT)}`,
-      sp2d: cair ? r.sp2d : "—",
-      tgl: cair ? `Cair ${r.tgl}` : "Belum cair",
-      danaText: cair ? fmt(dana) : "—",
-      diffText: !cair ? "" : diff === 0 ? "sesuai tagihan" : `selisih ${sgn(diff)}${fmt(diff)}`,
-      diffColor: !cair ? "#5A6478" : C[diff === 0 ? "ok" : dk(diff)],
-      statusLabel: sl,
-      statusBadge: getBadgeStyle(sk),
-      canRecord: !cair,
-      canEdit: cair && !locked,
-      locked: cair && locked,
-      rowStyle: {
-        display: "grid",
-        gridTemplateColumns: "170px minmax(230px, 1.4fr) 160px minmax(190px, 1fr) 180px 130px 170px",
-        alignItems: "center",
-        borderBottom: "1px solid #EEF1F6",
-        fontVariantNumeric: "tabular-nums",
-        background: !cair ? "#FFFDF8" : "#FFFFFF"
-      },
-      openDrawer: () => {
-        setDrawerRowId(r.id);
-        setForm({
-          sp2d: r.sp2d || "",
-          tgl: r.isoTgl || (cair ? "" : "2026-11-09"),
-          fT: fmt(cair ? r.dT : r.tT),
-          fP: fmt(cair ? r.dP : r.tP)
-        });
-      }
-    };
-  };
-
-  const allRows = ROWS.map(rowView);
-  const waitRows = allRows.filter((r) => !r.cair);
-  const cairRows = allRows.filter((r) => r.cair);
-
-  const groups = [4, 3, 2, 1].map((qi) => {
-    const info = QI[qi];
-    const m = QM[qi];
-    let rows = allRows.filter((r) => r.raw.q === qi);
-
-    if (searchTerm.trim()) {
-      const q = searchTerm.toLowerCase();
-      rows = rows.filter(
-        (r) =>
-          r.st.toLowerCase().includes(q) ||
-          r.nd.toLowerCase().includes(q) ||
-          r.sp2d.toLowerCase().includes(q) ||
-          r.per.toLowerCase().includes(q)
-      );
-    }
-
-    rows.sort((a, b) => (b.raw.kind === "kr") - (a.raw.kind === "kr"));
-
-    const badgeTuple =
-      info.status === "siap"
-        ? ["Siap direkon", "ready"]
-        : info.status === "selesai"
-        ? ["Selesai · BAR terkunci", "ok"]
-        : ["Berjalan", "wait"];
-
-    const note =
-      info.status === "berjalan"
-        ? `${info.done} dari 3 bulan cair${qi === 4 ? " · Desember belum ditagih" : ""}`
-        : info.status === "siap"
-        ? "Semua bulan sudah cair — buka tab Rekon Triwulan"
-        : m.bar;
-
-    const isOpen = Boolean(openGroups[qi]);
-
-    return {
-      qi,
-      label: m.label,
-      period: m.period,
-      badge: badgeTuple[0],
-      badgeStyle: getBadgeStyle(badgeTuple[1]),
-      note,
-      open: isOpen,
-      caret: isOpen ? "▾" : "▸",
-      rows,
-      empty: rows.length === 0,
-      toggle: () => setOpenGroups((prev) => ({ ...prev, [qi]: !isOpen }))
-    };
-  });
+  // Data Rekon Triwulan (3 Bulan Sekali)
 
   // Data Rekon Tab B
   const curQMeta = QM[selectedQuarter];
@@ -483,64 +350,6 @@ export const RekonsiliasiJKKJKM = ({
     };
   });
 
-  // Drawer Validation & Calculations
-  let activeDrawerRow = null;
-  let drawerValidation = { title: "", desc: "", style: {} };
-  let cannotSaveDrawer = true;
-
-  if (drawerRowId) {
-    activeDrawerRow = ROWS.find((x) => x.id === drawerRowId);
-    if (activeDrawerRow) {
-      const dT = num(form.fT);
-      const dP = activeDrawerRow.tP > 0 ? num(form.fP) : 0;
-      const dT0 = dT - activeDrawerRow.tT;
-      const dP0 = dP - activeDrawerRow.tP;
-      const tot = dT0 + dP0;
-      const parts = [];
-      if (dT0 !== 0) parts.push(`TNI ${sgn(dT0)}Rp ${fmt(dT0)}`);
-      if (dP0 !== 0) parts.push(`POLRI ${sgn(dP0)}Rp ${fmt(dP0)}`);
-      const k = tot === 0 && parts.length === 0 ? "ok" : dT0 < 0 || dP0 < 0 ? "kurang" : "lebih";
-
-      drawerValidation = {
-        title: parts.length ? "Ada selisih dengan tagihan" : "Sesuai tagihan",
-        desc: parts.length
-          ? `${parts.join(" · ")}. Tetap bisa disimpan; selisih akan dievaluasi saat rekon triwulan.`
-          : "Dana yang diterima sama persis dengan nilai surat tagihan.",
-        style: {
-          borderRadius: 12,
-          padding: "12px 14px",
-          display: "flex",
-          flexDirection: "column",
-          gap: 4,
-          background: BG[k],
-          color: C[k]
-        }
-      };
-      cannotSaveDrawer = !(String(form.sp2d || "").trim() && form.tgl);
-    }
-  }
-
-  // Handle Save Drawer
-  const handleSaveDrawer = () => {
-    if (!activeDrawerRow) return;
-    const updateObj = {
-      sp2d: form.sp2d,
-      tgl: dtx(form.tgl),
-      isoTgl: form.tgl,
-      dT: num(form.fT),
-      dP: activeDrawerRow.tP > 0 ? num(form.fP) : 0
-    };
-
-    if (isJKM) {
-      setSavedJKM((prev) => ({ ...prev, [activeDrawerRow.id]: updateObj }));
-    } else {
-      setSavedJKK((prev) => ({ ...prev, [activeDrawerRow.id]: updateObj }));
-    }
-
-    setDrawerRowId(null);
-    setToast(`Penerimaan ${activeDrawerRow.per} berhasil disimpan (SP2D: ${form.sp2d}).`);
-  };
-
   // Handle Issue / Terbitkan Triwulan
   const handleIssueQuarter = () => {
     if (isJKM) {
@@ -549,9 +358,8 @@ export const RekonsiliasiJKKJKM = ({
       setIssuedJKK(true);
     }
     setStep(1);
-    setOpenGroups((prev) => ({ ...prev, 3: true }));
     setToast(
-      `Triwulan III berhasil dikunci! Surat Tagihan Kekurangan ${isJKM ? "S-2468" : "S-2467"}/KU.06.05/KMR.N/XI/2026 otomatis terbit dan masuk ke tab Penerimaan Dana sebagai Menunggu Dana.`
+      `Triwulan III berhasil dikunci! Surat Tagihan Kekurangan ${isJKM ? "S-2468" : "S-2467"}/KU.06.05/KMR.N/XI/2026 otomatis terbit dan masuk ke menu Monitoring Penerimaan Dana di Penagihan Iuran.`
     );
   };
 
@@ -581,10 +389,13 @@ export const RekonsiliasiJKKJKM = ({
            =================================================================== */}
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-end", flexWrap: "wrap", gap: 16 }}>
           <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
-            <div style={{ fontSize: 13, color: "#5A6478" }}>Beranda › Keuangan › Administrasi Iuran Peserta</div>
-            <h1 style={{ margin: 0, fontSize: 28, fontWeight: 800, letterSpacing: "-0.3px", color: "#0F1B33" }}>
-              Rekonsiliasi Penerimaan Dana
+            <div style={{ fontSize: 13, color: "#5A6478" }}>Beranda › Keuangan › Rekonsiliasi Iuran › {prog} ({tarifStr})</div>
+            <h1 style={{ margin: 0, fontSize: 26, fontWeight: 800, letterSpacing: "-0.3px", color: "#0F1B33" }}>
+              Rekonsiliasi Iuran Berkala (Triwulan) — {prog}
             </h1>
+            <p style={{ margin: 0, fontSize: 13, color: "#5A6478" }}>
+              Evaluasi Selisih Penerimaan (Kurang/Lebih Bayar), Kompensasi Tagihan & Penetapan BAR • Tarif Resmi {tarifStr}
+            </p>
           </div>
 
           <div style={{ display: "flex", gap: 10, flexWrap: "wrap", position: "relative" }}>
@@ -815,87 +626,63 @@ export const RekonsiliasiJKKJKM = ({
           </div>
         </div>
 
-        {/* ===================================================================
-            TABS: PENERIMAAN DANA & REKON TRIWULAN
-           =================================================================== */}
-        <div role="tablist" style={{ display: "flex", gap: 4, borderBottom: "1px solid #DCE2EC", flexWrap: "wrap" }}>
-          <button
-            type="button"
-            role="tab"
-            aria-selected={tab === "A"}
-            onClick={() => setTab("A")}
-            style={{
-              height: 48,
-              padding: "0 18px",
-              border: "none",
-              background: "transparent",
-              cursor: "pointer",
-              fontSize: 15,
-              fontWeight: 700,
-              display: "inline-flex",
-              alignItems: "center",
-              gap: 10,
-              marginBottom: -1,
-              color: tab === "A" ? "#0B3B8C" : "#5A6478",
-              borderBottom: tab === "A" ? "3px solid #0B3B8C" : "3px solid transparent"
-            }}
-          >
-            <span>Penerimaan Dana</span>
-            <span
+        {/* Banner Keterangan Siklus Rekon Triwulan */}
+        <div
+          style={{
+            background: "#FFFFFF",
+            border: "1px solid #DCE2EC",
+            borderRadius: 12,
+            padding: "14px 18px",
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "space-between",
+            flexWrap: "wrap",
+            gap: 12
+          }}
+        >
+          <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
+            <div
               style={{
-                padding: "3px 9px",
-                borderRadius: 999,
-                fontSize: 12,
-                fontWeight: 700,
-                background: "#EEF1F6",
-                color: "#46536A"
+                width: 36,
+                height: 36,
+                borderRadius: 8,
+                background: "#EFF6FF",
+                color: "#1E40AF",
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "center",
+                flexShrink: 0
               }}
             >
-              {waitRows.length} menunggu
-            </span>
-          </button>
+              <Calendar size={18} />
+            </div>
+            <div>
+              <div style={{ fontSize: 13, fontWeight: 700, color: "#0F1B33" }}>
+                Siklus Rekonsiliasi Iuran Berkala (Setiap 3 Bulan / Triwulan)
+              </div>
+              <div style={{ fontSize: 12, color: "#5A6478", marginTop: 2 }}>
+                Evaluasi otomatis pencairan SP2D kas vs nilai tagihan: <strong>Kurang bayar</strong> menerbitkan surat tagihan kekurangan, sedangkan <strong>lebih bayar</strong> menjadi kompensasi tagihan bulan berikutnya. Pencatatan & monitoring penerimaan dana dikelola pada menu Penagihan Iuran.
+              </div>
+            </div>
+          </div>
 
-          <button
-            type="button"
-            role="tab"
-            aria-selected={tab === "B"}
-            onClick={() => {
-              setTab("B");
-              setSelectedQuarter(readyCount ? 3 : selectedQuarter);
-              setStep(1);
-            }}
-            style={{
-              height: 48,
-              padding: "0 18px",
-              border: "none",
-              background: "transparent",
-              cursor: "pointer",
-              fontSize: 15,
-              fontWeight: 700,
-              display: "inline-flex",
-              alignItems: "center",
-              gap: 10,
-              marginBottom: -1,
-              color: tab === "B" ? "#0B3B8C" : "#5A6478",
-              borderBottom: tab === "B" ? "3px solid #0B3B8C" : "3px solid transparent"
-            }}
-          >
-            <span>Rekon Triwulan</span>
-            {readyCount > 0 && (
-              <span
-                style={{
-                  padding: "3px 9px",
-                  borderRadius: 999,
-                  background: "#E07B00",
-                  color: "#FFFFFF",
-                  fontSize: 12,
-                  fontWeight: 700
-                }}
-              >
-                {readyCount} siap direkon
-              </span>
-            )}
-          </button>
+          {readyCount > 0 && (
+            <span
+              style={{
+                padding: "6px 14px",
+                borderRadius: 999,
+                background: "#E07B00",
+                color: "#FFFFFF",
+                fontSize: 12,
+                fontWeight: 700,
+                display: "inline-flex",
+                alignItems: "center",
+                gap: 6
+              }}
+            >
+              <span>{readyCount} Triwulan Siap Direkon</span>
+            </span>
+          )}
         </div>
 
         {/* ===================================================================
@@ -943,276 +730,9 @@ export const RekonsiliasiJKKJKM = ({
         )}
 
         {/* ===================================================================
-            TAB A: PENERIMAAN DANA BULANAN
+            REKON TRIWULAN (EVALUASI 3 BULAN SEKALI)
            =================================================================== */}
-        {tab === "A" && (
-          <div style={{ display: "flex", flexDirection: "column", gap: 20 }}>
-            {/* 3 Metric Cards */}
-            <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(240px, 1fr))", gap: 12 }}>
-              <div style={{ background: "#FFFFFF", border: "1px solid #E3E7EF", borderRadius: 12, padding: "16px 18px", display: "flex", flexDirection: "column", gap: 4 }}>
-                <span style={{ fontSize: 13, fontVariantNumeric: "tabular-nums", fontWeight: 600, color: "#5A6478" }}>Menunggu dana cair</span>
-                <span style={{ fontSize: 22, fontWeight: 800, fontVariantNumeric: "tabular-nums", color: "#0F1B33" }}>{waitRows.length} tagihan</span>
-                <span style={{ fontSize: 12, color: "#5A6478", fontVariantNumeric: "tabular-nums" }}>
-                  Rp {fmt(sum(waitRows.map((r) => r.raw.tT + r.raw.tP)))}
-                </span>
-              </div>
-
-              <div style={{ background: "#FFFFFF", border: "1px solid #E3E7EF", borderRadius: 12, padding: "16px 18px", display: "flex", flexDirection: "column", gap: 4 }}>
-                <span style={{ fontSize: 13, fontWeight: 600, color: "#5A6478" }}>Dana masuk TA 2026</span>
-                <span style={{ fontSize: 22, fontWeight: 800, fontVariantNumeric: "tabular-nums", color: "#0F1B33" }}>
-                  Rp {fmt(sum(cairRows.map((r) => r.raw.dT + r.raw.dP)))}
-                </span>
-                <span style={{ fontSize: 12, color: "#5A6478" }}>{cairRows.length} SP2D tercatat</span>
-              </div>
-
-              <div style={{ background: "#FFF6EA", border: "1px solid #F5D3A6", borderRadius: 12, padding: "16px 18px", display: "flex", flexDirection: "column", gap: 6, alignItems: "flex-start" }}>
-                <span style={{ fontSize: 13, fontWeight: 600, color: "#9A4A00" }}>Rekon triwulan</span>
-                <span style={{ fontSize: 15, fontWeight: 700, color: "#4A2A00" }}>
-                  {readyCount > 0 ? "Triwulan III siap direkon" : "Tidak ada yang perlu direkon"}
-                </span>
-                {readyCount > 0 && (
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setTab("B");
-                      setSelectedQuarter(3);
-                      setStep(1);
-                    }}
-                    style={{
-                      height: 36,
-                      padding: "0 12px",
-                      borderRadius: 8,
-                      border: "none",
-                      background: "#E07B00",
-                      color: "#FFFFFF",
-                      fontSize: 13,
-                      fontWeight: 700,
-                      cursor: "pointer",
-                      display: "inline-flex",
-                      alignItems: "center",
-                      gap: 4
-                    }}
-                  >
-                    <span>Mulai rekon</span>
-                    <ArrowRight size={14} />
-                  </button>
-                )}
-              </div>
-            </div>
-
-            {/* Pencarian Bar */}
-            <div style={{ display: "flex", justifyContent: "flex-end", alignItems: "center", flexWrap: "wrap", gap: 12 }}>
-              <label
-                style={{
-                  display: "flex",
-                  alignItems: "center",
-                  gap: 8,
-                  height: 44,
-                  padding: "0 14px",
-                  borderRadius: 10,
-                  border: "1px solid #D5DBE6",
-                  background: "#FFFFFF",
-                  minWidth: 280,
-                  color: "#5A6478"
-                }}
-              >
-                <Search size={16} />
-                <input
-                  type="search"
-                  value={searchTerm}
-                  onChange={(e) => setSearchTerm(e.target.value)}
-                  placeholder="Cari no. surat tagihan / SP2D"
-                  style={{
-                    border: "none",
-                    outline: "none",
-                    flex: 1,
-                    fontSize: 14,
-                    background: "transparent",
-                    color: "#0F1B33"
-                  }}
-                />
-              </label>
-            </div>
-
-            {/* Tabel Penerimaan Accordion per Triwulan */}
-            <div style={{ background: "#FFFFFF", border: "1px solid #E3E7EF", borderRadius: 14, overflowX: "auto", boxShadow: "0 1px 3px rgba(0,0,0,0.03)" }}>
-              <div style={{ minWidth: 1120 }}>
-                {/* Column Headers */}
-                <div
-                  style={{
-                    display: "grid",
-                    gridTemplateColumns: "170px minmax(230px, 1.4fr) 160px minmax(190px, 1fr) 180px 130px 170px",
-                    background: "#F5F7FB",
-                    fontSize: 12,
-                    fontWeight: 700,
-                    color: "#2B3548",
-                    borderBottom: "1px solid #E3E7EF"
-                  }}
-                >
-                  <div style={{ padding: "12px 16px" }}>Periode</div>
-                  <div style={{ padding: "12px 16px" }}>Surat tagihan</div>
-                  <div style={{ padding: "12px 16px", textAlign: "right" }}>Nilai tagihan (Rp)</div>
-                  <div style={{ padding: "12px 16px" }}>SP2D / tgl cair</div>
-                  <div style={{ padding: "12px 16px", textAlign: "right" }}>Dana masuk (Rp)</div>
-                  <div style={{ padding: "12px 16px" }}>Status</div>
-                  <div style={{ padding: "12px 16px" }} />
-                </div>
-
-                {/* Groups */}
-                {groups.map((g) => (
-                  <React.Fragment key={g.qi}>
-                    {/* Header Group Accordion */}
-                    <button
-                      type="button"
-                      onClick={g.toggle}
-                      aria-expanded={g.open}
-                      style={{
-                        width: "100%",
-                        display: "flex",
-                        alignItems: "center",
-                        gap: 12,
-                        padding: "12px 16px",
-                        border: "none",
-                        borderBottom: "1px solid #E3E7EF",
-                        background: "#FBFCFE",
-                        cursor: "pointer",
-                        textAlign: "left",
-                        flexWrap: "wrap"
-                      }}
-                    >
-                      <span style={{ fontSize: 13, color: "#5A6478", width: 12, fontWeight: 700 }}>{g.caret}</span>
-                      <span style={{ fontSize: 14, fontWeight: 800, color: "#0F1B33" }}>{g.label}</span>
-                      <span style={{ fontSize: 13, color: "#5A6478" }}>{g.period}</span>
-                      <span style={g.badgeStyle}>{g.badge}</span>
-                      <span style={{ fontSize: 12, color: "#5A6478" }}>{g.note}</span>
-                    </button>
-
-                    {/* Rows */}
-                    {g.open && (
-                      <>
-                        {g.rows.map((r) => (
-                          <div key={r.id} style={r.rowStyle}>
-                            <div style={{ padding: "14px 16px", display: "flex", flexDirection: "column", gap: 4, alignItems: "flex-start" }}>
-                              <span style={{ fontWeight: 700, color: "#0F1B33" }}>{r.per}</span>
-                              <span style={r.kindStyle}>{r.kindLabel}</span>
-                            </div>
-
-                            <div style={{ padding: "14px 16px", display: "flex", flexDirection: "column", gap: 3, minWidth: 0 }}>
-                              <a
-                                href="#"
-                                onClick={(e) => {
-                                  e.preventDefault();
-                                  if (onOpenSuratPreview) {
-                                    onOpenSuratPreview({
-                                      noSurat: r.st,
-                                      tanggal: r.tgl,
-                                      items: [{ jenis: `Iuran ${prog} (${tarifStr})`, nominal: `Rp ${r.tagText}` }],
-                                      totalNominal: `Rp ${r.tagText}`
-                                    });
-                                  }
-                                }}
-                                style={{ fontSize: 13, fontWeight: 600, color: "#0B3B8C", textDecoration: "none", overflowWrap: "anywhere" }}
-                              >
-                                {r.st}
-                              </a>
-                              <span style={{ fontSize: 12, color: "#5A6478", overflowWrap: "anywhere" }}>Dasar: {r.nd}</span>
-                            </div>
-
-                            <div style={{ padding: "14px 16px", textAlign: "right", display: "flex", flexDirection: "column", gap: 3 }}>
-                              <span style={{ fontWeight: 700, color: "#0F1B33" }}>{r.tagText}</span>
-                              <span style={{ fontSize: 12, color: "#5A6478" }}>{r.tagSplit}</span>
-                            </div>
-
-                            <div style={{ padding: "14px 16px", display: "flex", flexDirection: "column", gap: 3 }}>
-                              <span style={{ fontSize: 13, fontWeight: 600, overflowWrap: "anywhere", color: "#0F1B33" }}>{r.sp2d}</span>
-                              <span style={{ fontSize: 12, color: "#5A6478" }}>{r.tgl}</span>
-                            </div>
-
-                            <div style={{ padding: "14px 16px", textAlign: "right", display: "flex", flexDirection: "column", gap: 3 }}>
-                              <span style={{ fontWeight: 700, color: "#0F1B33" }}>{r.danaText}</span>
-                              <span style={{ fontSize: 12, fontWeight: 600, color: r.diffColor }}>{r.diffText}</span>
-                            </div>
-
-                            <div style={{ padding: "14px 16px" }}>
-                              <span style={r.statusBadge}>{r.statusLabel}</span>
-                            </div>
-
-                            <div style={{ padding: "10px 16px", display: "flex", justifyContent: "flex-end", alignItems: "center" }}>
-                              {r.canRecord && (
-                                <button
-                                  type="button"
-                                  onClick={r.openDrawer}
-                                  style={{
-                                    height: 40,
-                                    padding: "0 14px",
-                                    borderRadius: 10,
-                                    border: "none",
-                                    background: "#0B3B8C",
-                                    color: "#FFFFFF",
-                                    fontSize: 13,
-                                    fontWeight: 700,
-                                    cursor: "pointer",
-                                    whiteSpace: "nowrap",
-                                    boxShadow: "0 2px 4px rgba(11,59,140,0.2)"
-                                  }}
-                                >
-                                  Catat Penerimaan
-                                </button>
-                              )}
-
-                              {r.canEdit && (
-                                <button
-                                  type="button"
-                                  onClick={r.openDrawer}
-                                  style={{
-                                    height: 40,
-                                    padding: "0 14px",
-                                    borderRadius: 10,
-                                    border: "1px solid #D5DBE6",
-                                    background: "#FFFFFF",
-                                    color: "#0B3B8C",
-                                    fontSize: 13,
-                                    fontWeight: 700,
-                                    cursor: "pointer"
-                                  }}
-                                >
-                                  Ubah
-                                </button>
-                              )}
-
-                              {r.locked && (
-                                <span style={{ display: "inline-flex", alignItems: "center", gap: 6, fontSize: 12, color: "#5A6478" }}>
-                                  <Lock size={14} />
-                                  Terkunci (BAR)
-                                </span>
-                              )}
-                            </div>
-                          </div>
-                        ))}
-
-                        {g.empty && (
-                          <div style={{ padding: 16, fontSize: 13, color: "#5A6478", borderBottom: "1px solid #EEF1F6" }}>
-                            Tidak ada tagihan yang cocok dengan pencarian.
-                          </div>
-                        )}
-                      </>
-                    )}
-                  </React.Fragment>
-                ))}
-              </div>
-            </div>
-
-            <p style={{ margin: 0, fontSize: 12, color: "#5A6478", lineHeight: 1.5 }}>
-              Tagihan otomatis masuk ke daftar ini saat surat tagihan diterbitkan di menu Penagihan Iuran ke Kemenkeu. Surat tagihan kekurangan hasil rekon triwulan juga masuk ke sini.
-            </p>
-          </div>
-        )}
-
-        {/* ===================================================================
-            TAB B: REKON TRIWULAN (EVALUASI 3 BULAN SEKALI)
-           =================================================================== */}
-        {tab === "B" && (
-          <div style={{ display: "flex", flexDirection: "column", gap: 20 }}>
+        <div style={{ display: "flex", flexDirection: "column", gap: 20 }}>
             {/* 4 Quarter Selector Cards */}
             <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(240px, 1fr))", gap: 12 }}>
               {[1, 2, 3, 4].map((qi) => {
@@ -1308,7 +828,7 @@ export const RekonsiliasiJKKJKM = ({
                   {step === 1 && (
                     <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
                       <p style={{ margin: 0, color: "#2B3548", lineHeight: 1.6 }}>
-                        Periksa penerimaan 3 bulan di bawah. Data diambil dari tab Penerimaan Dana. Kalau ada yang salah, perbaiki di sana sebelum lanjut.
+                        Periksa realisasi penerimaan 3 bulan di bawah. Data disinkronkan dari menu <strong>Penagihan Iuran (Monitoring Penerimaan Dana)</strong>.
                       </p>
 
                       <div style={{ border: "1px solid #E3E7EF", borderRadius: 12, overflowX: "auto" }}>
@@ -1582,7 +1102,7 @@ export const RekonsiliasiJKKJKM = ({
                         }}
                       >
                         <span style={{ fontWeight: 700, color: "#0F1B33", fontSize: 14 }}>Setelah Anda klik Terbitkan:</span>
-                        <span>• Surat tagihan kekurangan terbit dan otomatis masuk ke tab Penerimaan Dana dengan status Menunggu Dana.</span>
+                        <span>• Surat tagihan kekurangan terbit dan otomatis masuk ke menu Penagihan Iuran (Monitoring Penerimaan Dana) dengan status Menunggu Dana.</span>
                         <span>• Kompensasi lebih bayar dicatat sebagai pengurang tagihan berikutnya.</span>
                         <span>• BAR triwulan dibuat dan data penerimaan triwulan ini dikunci.</span>
                       </div>
@@ -1694,28 +1214,6 @@ export const RekonsiliasiJKKJKM = ({
                       <FileCheck size={16} color="#059669" />
                       <span>Unduh {curQMeta.bar}</span>
                     </button>
-
-                    <button
-                      type="button"
-                      onClick={() => setTab("A")}
-                      style={{
-                        height: 44,
-                        padding: "0 16px",
-                        borderRadius: 10,
-                        border: "1px solid #D5DBE6",
-                        background: "#FFFFFF",
-                        color: "#0B3B8C",
-                        fontSize: 14,
-                        fontWeight: 700,
-                        cursor: "pointer",
-                        display: "inline-flex",
-                        alignItems: "center",
-                        gap: 8
-                      }}
-                    >
-                      <span>Lihat di Penerimaan Dana</span>
-                      <ArrowRight size={14} />
-                    </button>
                   </div>
                 </div>
               )}
@@ -1742,305 +1240,14 @@ export const RekonsiliasiJKKJKM = ({
                     <div style={{ height: 8, background: "#0B3B8C", width: `${Math.round((curQInfo.done / 3) * 100)}%` }} />
                   </div>
 
-                  <button
-                    type="button"
-                    onClick={() => setTab("A")}
-                    style={{
-                      height: 44,
-                      padding: "0 16px",
-                      borderRadius: 10,
-                      border: "none",
-                      background: "#0B3B8C",
-                      color: "#FFFFFF",
-                      fontSize: 14,
-                      fontWeight: 700,
-                      cursor: "pointer",
-                      marginTop: 4
-                    }}
-                  >
-                    Catat penerimaan di tab Penerimaan Dana
-                  </button>
+                  <div style={{ fontSize: 13, color: "#5A6478", fontStyle: "italic", marginTop: 4 }}>
+                    💡 Pencatatan penerimaan dana & SP2D dikelola pada modul <strong>Penagihan Iuran (Monitoring Penerimaan Dana)</strong>.
+                  </div>
                 </div>
               )}
             </div>
           </div>
-        )}
       </div>
-
-      {/* ===================================================================
-          SLIDE-OVER DRAWER: CATAT PENERIMAAN DANA
-         =================================================================== */}
-      {drawerRowId && activeDrawerRow && (
-        <>
-          {/* Backdrop */}
-          <div
-            onClick={() => setDrawerRowId(null)}
-            style={{
-              position: "fixed",
-              inset: 0,
-              background: "rgba(15, 27, 51, 0.45)",
-              zIndex: 40,
-              animation: "fadeIn 0.2s ease"
-            }}
-          />
-
-          {/* Drawer Box */}
-          <div
-            role="dialog"
-            aria-modal="true"
-            aria-label="Catat penerimaan dana"
-            style={{
-              position: "fixed",
-              top: 0,
-              right: 0,
-              bottom: 0,
-              width: 480,
-              maxWidth: "100%",
-              background: "#FFFFFF",
-              zIndex: 50,
-              overflowY: "auto",
-              boxShadow: "-12px 0 32px rgba(15, 27, 51, 0.18)",
-              display: "flex",
-              flexDirection: "column",
-              animation: "slideInRight 0.25s ease"
-            }}
-          >
-            {/* Header Drawer */}
-            <div
-              style={{
-                padding: "20px 24px",
-                borderBottom: "1px solid #E3E7EF",
-                display: "flex",
-                justifyContent: "space-between",
-                alignItems: "center",
-                gap: 12
-              }}
-            >
-              <div style={{ display: "flex", flexDirection: "column", gap: 2 }}>
-                <span style={{ fontSize: 18, fontWeight: 800, color: "#0F1B33" }}>Catat Penerimaan Dana</span>
-                <span style={{ fontSize: 13, color: "#5A6478" }}>{activeDrawerRow.per}</span>
-              </div>
-              <button
-                type="button"
-                onClick={() => setDrawerRowId(null)}
-                aria-label="Tutup"
-                style={{
-                  width: 40,
-                  height: 40,
-                  borderRadius: 10,
-                  border: "1px solid #D5DBE6",
-                  background: "#FFFFFF",
-                  fontSize: 18,
-                  cursor: "pointer",
-                  display: "flex",
-                  alignItems: "center",
-                  justifyContent: "center",
-                  color: "#5A6478"
-                }}
-              >
-                <X size={18} />
-              </button>
-            </div>
-
-            {/* Form Fields */}
-            <div style={{ padding: "20px 24px", display: "flex", flexDirection: "column", gap: 18, flex: 1 }}>
-              {/* Tagihan Otomatis Card */}
-              <div style={{ background: "#F5F7FB", borderRadius: 12, padding: "14px 16px", display: "flex", flexDirection: "column", gap: 8, fontSize: 13 }}>
-                <span style={{ fontSize: 12, fontVariantNumeric: "tabular-nums", fontWeight: 700, letterSpacing: 0.6, color: "#5A6478" }}>
-                  TAGIHAN (OTOMATIS)
-                </span>
-                <div style={{ display: "flex", justifyContent: "space-between", gap: 12 }}>
-                  <span style={{ color: "#5A6478" }}>No. surat</span>
-                  <span style={{ fontWeight: 600, textAlign: "right", color: "#0F1B33", overflowWrap: "anywhere" }}>
-                    {activeDrawerRow.st}
-                  </span>
-                </div>
-                <div style={{ display: "flex", justifyContent: "space-between", gap: 12 }}>
-                  <span style={{ color: "#5A6478" }}>Dasar</span>
-                  <span style={{ fontWeight: 600, textAlign: "right", color: "#0F1B33" }}>{activeDrawerRow.nd}</span>
-                </div>
-                <div style={{ display: "flex", justifyContent: "space-between", gap: 12 }}>
-                  <span style={{ color: "#5A6478" }}>Nilai tagihan</span>
-                  <span style={{ fontWeight: 800, fontVariantNumeric: "tabular-nums", color: "#0F1B33" }}>
-                    Rp {fmt(activeDrawerRow.tT + activeDrawerRow.tP)}
-                  </span>
-                </div>
-              </div>
-
-              {/* No. SP2D Input */}
-              <label style={{ display: "flex", flexDirection: "column", gap: 6, fontSize: 13, fontWeight: 700, color: "#0F1B33" }}>
-                <span>No. SP2D</span>
-                <input
-                  type="text"
-                  value={form.sp2d}
-                  onChange={(e) => setForm((prev) => ({ ...prev, sp2d: e.target.value }))}
-                  placeholder="mis. SP2D-261109-004511"
-                  style={{
-                    height: 44,
-                    borderRadius: 10,
-                    border: "1px solid #C9D1DE",
-                    padding: "0 12px",
-                    fontSize: 14,
-                    fontWeight: 500,
-                    color: "#0F1B33"
-                  }}
-                />
-              </label>
-
-              {/* Tanggal Dana Cair Input */}
-              <label style={{ display: "flex", flexDirection: "column", gap: 6, fontSize: 13, fontWeight: 700, color: "#0F1B33" }}>
-                <span>Tanggal dana cair</span>
-                <input
-                  type="date"
-                  value={form.tgl}
-                  onChange={(e) => setForm((prev) => ({ ...prev, tgl: e.target.value }))}
-                  style={{
-                    height: 44,
-                    borderRadius: 10,
-                    border: "1px solid #C9D1DE",
-                    padding: "0 12px",
-                    fontSize: 14,
-                    fontWeight: 500,
-                    color: "#0F1B33"
-                  }}
-                />
-              </label>
-
-              {/* Dana Diterima TNI */}
-              <label style={{ display: "flex", flexDirection: "column", gap: 6, fontSize: 13, fontWeight: 700, color: "#0F1B33" }}>
-                <span>Dana diterima TNI (Rp)</span>
-                <input
-                  type="text"
-                  inputMode="numeric"
-                  value={form.fT}
-                  onChange={(e) => setForm((prev) => ({ ...prev, fT: e.target.value }))}
-                  style={{
-                    height: 44,
-                    borderRadius: 10,
-                    border: "1px solid #C9D1DE",
-                    padding: "0 12px",
-                    fontSize: 14,
-                    fontWeight: 600,
-                    textAlign: "right",
-                    fontVariantNumeric: "tabular-nums",
-                    color: "#0F1B33"
-                  }}
-                />
-                <span style={{ fontSize: 12, fontWeight: 500, color: "#5A6478" }}>
-                  Tagihan TNI: Rp {fmt(activeDrawerRow.tT)}
-                </span>
-              </label>
-
-              {/* Dana Diterima POLRI */}
-              {activeDrawerRow.tP > 0 && (
-                <label style={{ display: "flex", flexDirection: "column", gap: 6, fontSize: 13, fontWeight: 700, color: "#0F1B33" }}>
-                  <span>Dana diterima POLRI (Rp)</span>
-                  <input
-                    type="text"
-                    inputMode="numeric"
-                    value={form.fP}
-                    onChange={(e) => setForm((prev) => ({ ...prev, fP: e.target.value }))}
-                    style={{
-                      height: 44,
-                      borderRadius: 10,
-                      border: "1px solid #C9D1DE",
-                      padding: "0 12px",
-                      fontSize: 14,
-                      fontWeight: 600,
-                      textAlign: "right",
-                      fontVariantNumeric: "tabular-nums",
-                      color: "#0F1B33"
-                    }}
-                  />
-                  <span style={{ fontSize: 12, fontWeight: 500, color: "#5A6478" }}>
-                    Tagihan POLRI: Rp {fmt(activeDrawerRow.tP)}
-                  </span>
-                </label>
-              )}
-
-              {/* Validation Preview Box */}
-              <div style={drawerValidation.style}>
-                <span style={{ fontSize: 13, fontWeight: 700 }}>{drawerValidation.title}</span>
-                <span style={{ fontSize: 13, lineHeight: 1.5 }}>{drawerValidation.desc}</span>
-              </div>
-
-              {/* Attachment Mock */}
-              <div
-                style={{
-                  border: "1.5px dashed #C9D1DE",
-                  borderRadius: 12,
-                  padding: 16,
-                  display: "flex",
-                  flexDirection: "column",
-                  gap: 6,
-                  alignItems: "center",
-                  textAlign: "center"
-                }}
-              >
-                <span style={{ fontSize: 13, fontWeight: 700, color: "#0F1B33" }}>Lampirkan bukti SP2D (opsional)</span>
-                <span style={{ fontSize: 12, color: "#5A6478" }}>PDF/JPG, maks. 5 MB</span>
-                <button
-                  type="button"
-                  style={{
-                    height: 40,
-                    padding: "0 14px",
-                    borderRadius: 10,
-                    border: "1px solid #D5DBE6",
-                    background: "#FFFFFF",
-                    color: "#0B3B8C",
-                    fontSize: 13,
-                    fontWeight: 700,
-                    cursor: "pointer"
-                  }}
-                >
-                  Pilih file
-                </button>
-              </div>
-            </div>
-
-            {/* Footer Drawer */}
-            <div style={{ padding: "16px 24px", borderTop: "1px solid #E3E7EF", display: "flex", gap: 10 }}>
-              <button
-                type="button"
-                onClick={() => setDrawerRowId(null)}
-                style={{
-                  flex: 1,
-                  height: 44,
-                  borderRadius: 10,
-                  border: "1px solid #D5DBE6",
-                  background: "#FFFFFF",
-                  color: "#0F1B33",
-                  fontSize: 14,
-                  fontWeight: 600,
-                  cursor: "pointer"
-                }}
-              >
-                Batal
-              </button>
-
-              <button
-                type="button"
-                onClick={handleSaveDrawer}
-                disabled={cannotSaveDrawer}
-                style={{
-                  flex: 2,
-                  height: 44,
-                  borderRadius: 10,
-                  border: "none",
-                  background: cannotSaveDrawer ? "#94A3B8" : "#0B3B8C",
-                  color: "#FFFFFF",
-                  fontSize: 14,
-                  fontWeight: 700,
-                  cursor: cannotSaveDrawer ? "not-allowed" : "pointer",
-                  boxShadow: cannotSaveDrawer ? "none" : "0 2px 6px rgba(11,59,140,0.25)"
-                }}
-              >
-                Simpan Penerimaan
-              </button>
-            </div>
-          </div>
-        </>
-      )}
     </div>
   );
 };
