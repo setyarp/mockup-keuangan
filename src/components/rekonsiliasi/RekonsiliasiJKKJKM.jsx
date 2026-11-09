@@ -44,8 +44,6 @@ export const RekonsiliasiJKKJKM = ({
   // Tab utama: 'A' (Penerimaan Dana) atau 'B' (Rekon Triwulan)
   const [tab, setTab] = useState("A");
 
-  // Filter di Tab A: 'all' | 'wait' | 'cair'
-  const [filter, setFilter] = useState("all");
   const [searchTerm, setSearchTerm] = useState("");
 
   // Accordion status per triwulan di Tab A
@@ -324,9 +322,7 @@ export const RekonsiliasiJKKJKM = ({
   const groups = [4, 3, 2, 1].map((qi) => {
     const info = QI[qi];
     const m = QM[qi];
-    let rows = allRows
-      .filter((r) => r.raw.q === qi)
-      .filter((r) => (filter === "all" ? true : filter === "wait" ? !r.cair : r.cair));
+    let rows = allRows.filter((r) => r.raw.q === qi);
 
     if (searchTerm.trim()) {
       const q = searchTerm.toLowerCase();
@@ -1004,40 +1000,8 @@ export const RekonsiliasiJKKJKM = ({
               </div>
             </div>
 
-            {/* Filter & Pencarian Bar */}
-            <div style={{ display: "flex", justifycontent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 12 }}>
-              <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
-                {[
-                  { key: "all", label: "Semua" },
-                  { key: "wait", label: `Menunggu dana (${waitRows.length})` },
-                  { key: "cair", label: "Sudah cair" }
-                ].map((f) => {
-                  const on = filter === f.key;
-                  return (
-                    <button
-                      key={f.key}
-                      type="button"
-                      aria-pressed={on}
-                      onClick={() => setFilter(f.key)}
-                      style={{
-                        height: 40,
-                        padding: "0 14px",
-                        borderRadius: 999,
-                        fontSize: 13,
-                        fontWeight: 700,
-                        cursor: "pointer",
-                        border: on ? "1px solid #0B3B8C" : "1px solid #D5DBE6",
-                        background: on ? "#0B3B8C" : "#FFFFFF",
-                        color: on ? "#FFFFFF" : "#2B3548",
-                        transition: "all 0.15s ease"
-                      }}
-                    >
-                      {f.label}
-                    </button>
-                  );
-                })}
-              </div>
-
+            {/* Pencarian Bar */}
+            <div style={{ display: "flex", justifyContent: "flex-end", alignItems: "center", flexWrap: "wrap", gap: 12 }}>
               <label
                 style={{
                   display: "flex",
@@ -1049,8 +1013,7 @@ export const RekonsiliasiJKKJKM = ({
                   border: "1px solid #D5DBE6",
                   background: "#FFFFFF",
                   minWidth: 280,
-                  color: "#5A6478",
-                  marginLeft: "auto"
+                  color: "#5A6478"
                 }}
               >
                 <Search size={16} />
@@ -1229,7 +1192,7 @@ export const RekonsiliasiJKKJKM = ({
 
                         {g.empty && (
                           <div style={{ padding: 16, fontSize: 13, color: "#5A6478", borderBottom: "1px solid #EEF1F6" }}>
-                            Tidak ada tagihan dengan filter ini.
+                            Tidak ada tagihan yang cocok dengan pencarian.
                           </div>
                         )}
                       </>
