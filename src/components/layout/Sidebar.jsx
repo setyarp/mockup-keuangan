@@ -14,7 +14,12 @@ export const Sidebar = ({
     );
   };
 
-  const isChildActive = (children) => children?.some((c) => c.id === activePage);
+  const isChildActive = (children) =>
+    children?.some(
+      (c) =>
+        c.id === activePage ||
+        (c.children && c.children.some((sc) => sc.id === activePage))
+    );
 
   const renderIcon = (iconKey, size = 16, color) => {
     const IconComp = ICON_MAP[iconKey];
@@ -152,8 +157,127 @@ export const Sidebar = ({
                     }}
                   >
                     {item.children.map((child, ci) => {
-                      const isActive = activePage === child.id;
+                      const hasSubChildren = child.children && child.children.length > 0;
+                      const isSubActive = hasSubChildren && child.children.some((sc) => sc.id === activePage);
+                      const isActive = activePage === child.id || isSubActive;
                       const isDisabled = child.disabled;
+                      const isSubExpanded = expandedMenus.includes(child.label) || isSubActive;
+
+                      if (hasSubChildren) {
+                        return (
+                          <div key={ci} style={{ marginBottom: 2 }}>
+                            <button
+                              onClick={() => {
+                                toggleMenu(child.label);
+                                if (!activePage.startsWith("kalkulator")) {
+                                  setActivePage(child.children[0].id);
+                                }
+                              }}
+                              style={{
+                                display: "flex",
+                                alignItems: "center",
+                                justifyContent: "space-between",
+                                width: "100%",
+                                padding: "7px 10px",
+                                border: "none",
+                                cursor: "pointer",
+                                fontSize: 12,
+                                textAlign: "left",
+                                transition: "background 0.12s ease, color 0.12s ease",
+                                background: isActive ? "rgba(239,246,255,0.8)" : "transparent",
+                                color: isActive ? "#1E40AF" : COLORS.gray700,
+                                fontWeight: isActive ? 700 : 600,
+                                borderRadius: 8,
+                              }}
+                              onMouseEnter={(e) => {
+                                if (!isActive) e.currentTarget.style.background = COLORS.gray50;
+                              }}
+                              onMouseLeave={(e) => {
+                                if (!isActive) e.currentTarget.style.background = "transparent";
+                              }}
+                            >
+                              <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
+                                <span
+                                  style={{
+                                    width: 6,
+                                    height: 6,
+                                    borderRadius: "50%",
+                                    margin: "0 6px",
+                                    background: isActive ? COLORS.blueLight : COLORS.gray300,
+                                    flexShrink: 0,
+                                  }}
+                                />
+                                <span>{child.label}</span>
+                              </div>
+                              <ChevronDown
+                                size={12}
+                                color={COLORS.gray400}
+                                style={{
+                                  transform: isSubExpanded ? "rotate(0deg)" : "rotate(-90deg)",
+                                  transition: "transform 0.2s",
+                                }}
+                              />
+                            </button>
+
+                            {isSubExpanded && (
+                              <div
+                                style={{
+                                  overflow: "hidden",
+                                  marginLeft: 20,
+                                  paddingLeft: 8,
+                                  borderLeft: `1px solid ${COLORS.gray200}`,
+                                  marginTop: 2,
+                                  marginBottom: 4,
+                                }}
+                              >
+                                {child.children.map((sub, si) => {
+                                  const isSubSelected = activePage === sub.id;
+                                  return (
+                                    <button
+                                      key={si}
+                                      onClick={() => setActivePage(sub.id)}
+                                      style={{
+                                        display: "flex",
+                                        alignItems: "center",
+                                        gap: 8,
+                                        width: "100%",
+                                        padding: "6px 8px",
+                                        border: "none",
+                                        cursor: "pointer",
+                                        fontSize: 11.5,
+                                        textAlign: "left",
+                                        transition: "all 0.12s ease",
+                                        background: isSubSelected ? "#EFF6FF" : "transparent",
+                                        color: isSubSelected ? "#1E40AF" : COLORS.gray600,
+                                        fontWeight: isSubSelected ? 700 : 500,
+                                        borderRadius: 6,
+                                      }}
+                                      onMouseEnter={(e) => {
+                                        if (!isSubSelected) e.currentTarget.style.background = COLORS.gray50;
+                                      }}
+                                      onMouseLeave={(e) => {
+                                        if (!isSubSelected) e.currentTarget.style.background = "transparent";
+                                      }}
+                                    >
+                                      <span
+                                        style={{
+                                          width: 4,
+                                          height: 4,
+                                          borderRadius: "50%",
+                                          background: isSubSelected ? COLORS.blue : COLORS.gray300,
+                                          flexShrink: 0,
+                                        }}
+                                      />
+                                      <span>{sub.label}</span>
+                                    </button>
+                                  );
+                                })}
+                              </div>
+                            )}
+                          </div>
+                        );
+                      }
+
                       return (
                         <button
                           key={ci}

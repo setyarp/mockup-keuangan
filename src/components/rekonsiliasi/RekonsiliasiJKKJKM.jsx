@@ -16,7 +16,8 @@ import {
   ShieldCheck,
   Building2,
   Landmark,
-  FileSpreadsheet
+  FileSpreadsheet,
+  Calendar
 } from "lucide-react";
 
 // =============================================================================

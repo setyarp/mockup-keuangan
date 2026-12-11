@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, Fragment } from "react";
 import {
   CheckCircle2,
   Printer,
@@ -20,6 +20,8 @@ import {
   DollarSign,
   Calendar,
   Edit3,
+  ChevronDown,
+  ChevronRight,
   X,
   Lock
 } from "lucide-react";
@@ -46,6 +48,10 @@ export const GeneratorTagihan = () => {
   // Field Jenis Iuran khusus THT & Pensiun:
   // "THT_TNI" | "THT_POLRI" | "PENSIUN_TNI" | "PENSIUN_POLRI" | etc.
   const [jenisIuranPFK, setJenisIuranPFK] = useState("PENSIUN_TNI");
+
+  // Siklus Penagihan 2 Batch khusus THT & Pensiun:
+  // "BATCH_1" (Gaji Induk / Tgl 1 - Cut-off Akhir Bulan Lalu) | "BATCH_2" (Gaji Susulan / Tgl 15 - Cut-off Tgl 14)
+  const [batchPFK, setBatchPFK] = useState("BATCH_1");
 
   // 3 Field Utama yang Sama untuk Semua Program:
   // 1. Nomor Surat (Freetext untuk semua program penagihan)
@@ -147,7 +153,7 @@ export const GeneratorTagihan = () => {
       danaType,
       namaDana: t.program,
       jenisIuran: t.danaPorsi,
-      kodeTarif: `${tarif} ${isPFK ? "Gaji Pokok" : "Basis Gaji Pokok"}`,
+      kodeTarif: `${tarif} ${isPFK ? "Penghasilan" : "Basis Gaji Pokok"}`,
       tarif,
       peserta: Number(String(t.items?.[0]?.peserta || t.peserta || 0).replace(/\./g, "")),
       matraUtama: t.matra,
@@ -187,22 +193,43 @@ export const GeneratorTagihan = () => {
   // Efek sinkronisasi nomor surat, nominal, dan berkas sesuai pilihan Program dan Jenis Iuran
   useEffect(() => {
     if (selectedProgram === "THT_PENSIUN") {
-      if (jenisIuranPFK === "PENSIUN_TNI") {
-        setNoSurat("S-1156/KU.06.06/KMR.N/V/2026");
-        setNominal("3002772913");
-        setDokumenName("SKP-PFK_Kemenkeu_Mei2026_Pensiun_TNI.pdf");
-      } else if (jenisIuranPFK === "THT_TNI") {
-        setNoSurat("S-1155/KU.06.06/KMR.N/V/2026");
-        setNominal("2055120400");
-        setDokumenName("SKP-PFK_Kemenkeu_Mei2026_THT_TNI.pdf");
-      } else if (jenisIuranPFK === "PENSIUN_POLRI") {
-        setNoSurat("S-1158/KU.06.06/KMR.N/V/2026");
-        setNominal("20805000000");
-        setDokumenName("SKP-PFK_Kemenkeu_Mei2026_Pensiun_POLRI.pdf");
-      } else if (jenisIuranPFK === "THT_POLRI") {
-        setNoSurat("S-1157/KU.06.06/KMR.N/V/2026");
-        setNominal("14225000000");
-        setDokumenName("SKP-PFK_Kemenkeu_Mei2026_THT_POLRI.pdf");
+      if (batchPFK === "BATCH_1") {
+        if (jenisIuranPFK === "PENSIUN_TNI") {
+          setNoSurat("S-180/PB.2/2026");
+          setNominal("39833050000");
+          setDokumenName("SKP-PFK_Kemenkeu_September2026_Batch1_Pensiun_TNI.pdf");
+        } else if (jenisIuranPFK === "THT_TNI") {
+          setNoSurat("S-180/PB.2/2026");
+          setNominal("27255700000");
+          setDokumenName("SKP-PFK_Kemenkeu_September2026_Batch1_THT_TNI.pdf");
+        } else if (jenisIuranPFK === "PENSIUN_POLRI") {
+          setNoSurat("S-180/PB.2/2026");
+          setNominal("19868775000");
+          setDokumenName("SKP-PFK_Kemenkeu_September2026_Batch1_Pensiun_POLRI.pdf");
+        } else if (jenisIuranPFK === "THT_POLRI") {
+          setNoSurat("S-180/PB.2/2026");
+          setNominal("13584875000");
+          setDokumenName("SKP-PFK_Kemenkeu_September2026_Batch1_THT_POLRI.pdf");
+        }
+      } else {
+        // BATCH 2
+        if (jenisIuranPFK === "PENSIUN_TNI") {
+          setNoSurat("S-184/PB.2/2026");
+          setNominal("1876950000");
+          setDokumenName("SKP-PFK_Kemenkeu_September2026_Batch2_Pensiun_TNI.pdf");
+        } else if (jenisIuranPFK === "THT_TNI") {
+          setNoSurat("S-184/PB.2/2026");
+          setNominal("1284300000");
+          setDokumenName("SKP-PFK_Kemenkeu_September2026_Batch2_THT_TNI.pdf");
+        } else if (jenisIuranPFK === "PENSIUN_POLRI") {
+          setNoSurat("S-184/PB.2/2026");
+          setNominal("936225000");
+          setDokumenName("SKP-PFK_Kemenkeu_September2026_Batch2_Pensiun_POLRI.pdf");
+        } else if (jenisIuranPFK === "THT_POLRI") {
+          setNoSurat("S-184/PB.2/2026");
+          setNominal("640125000");
+          setDokumenName("SKP-PFK_Kemenkeu_September2026_Batch2_THT_POLRI.pdf");
+        }
       }
     } else if (selectedProgram === "JKK") {
       // 1 Surat Tagihan Resmi untuk Keseluruhan JKK (TNI & POLRI)
@@ -223,7 +250,7 @@ export const GeneratorTagihan = () => {
       setNotaDinasFileName("Nota_Dinas_Divisi_Kepesertaan_JKM.pdf");
       setNoSPDipa("SP-DIPA-023.01.2.690525/2026");
     }
-  }, [selectedProgram, jenisIuranPFK, nextNoUrutJKK_JKM]);
+  }, [selectedProgram, jenisIuranPFK, batchPFK, nextNoUrutJKK_JKM]);
 
   // Handler Upload Dokumen
   const handleFileUpload = (e) => {
@@ -295,13 +322,13 @@ export const GeneratorTagihan = () => {
             ? "Iuran THT Anggota POLRI & PNS Polri (Susulan / Kekurangan 3,25%)"
             : (isTHR ? "Iuran THT POLRI (Gaji Ke-13 / THR 3,25%)" : "Iuran THT Anggota POLRI & PNS Polri (3,25%)");
           const pes = isSusulan ? "7.850" : "142.200";
-          items = [{ jenis: `Iuran THT (3,25% Gaji Pokok Anggota POLRI & PNS Polri)`, peserta: pes, nominal: formatRupiah(nomValue) }];
+          items = [{ jenis: `Iuran THT (3,25% Penghasilan Anggota POLRI & PNS Polri)`, peserta: pes, nominal: formatRupiah(nomValue) }];
         } else {
           porsiKet = isSusulan
             ? "Iuran THT Prajurit TNI & ASN Kemhan (Susulan / Kekurangan 3,25%)"
             : (isTHR ? "Iuran THT TNI & Kemhan (Gaji Ke-13 / THR 3,25%)" : "Iuran THT Prajurit TNI & ASN Kemhan (3,25%)");
           const pes = isSusulan ? "12.450" : "266.150";
-          items = [{ jenis: `Iuran THT (3,25% Gaji Pokok Prajurit TNI & ASN Kemhan)`, peserta: pes, nominal: formatRupiah(nomValue) }];
+          items = [{ jenis: `Iuran THT (3,25% Penghasilan Prajurit TNI & ASN Kemhan)`, peserta: pes, nominal: formatRupiah(nomValue) }];
         }
       } else {
         programName = isPolri ? "Pensiun POLRI" : "Pensiun TNI";
@@ -313,13 +340,13 @@ export const GeneratorTagihan = () => {
             ? "Iuran Pensiun Anggota POLRI & PNS Polri (Susulan / Kekurangan 4,75%)"
             : "Iuran Pensiun Anggota POLRI & PNS Polri (4,75%)";
           const pes = isSusulan ? "7.850" : "142.200";
-          items = [{ jenis: `Iuran Pensiun (4,75% Gaji Pokok Anggota POLRI & PNS Polri)`, peserta: pes, nominal: formatRupiah(nomValue) }];
+          items = [{ jenis: `Iuran Pensiun (4,75% Penghasilan Anggota POLRI & PNS Polri)`, peserta: pes, nominal: formatRupiah(nomValue) }];
         } else {
           porsiKet = isSusulan
             ? "Iuran Pensiun Prajurit TNI & ASN Kemhan (Susulan / Kekurangan 4,75%)"
             : "Iuran Pensiun Prajurit TNI & ASN Kemhan (4,75%)";
           const pes = isSusulan ? "12.450" : "266.150";
-          items = [{ jenis: `Iuran Pensiun (4,75% Gaji Pokok Prajurit TNI & ASN Kemhan)`, peserta: pes, nominal: formatRupiah(nomValue) }];
+          items = [{ jenis: `Iuran Pensiun (4,75% Penghasilan Prajurit TNI & ASN Kemhan)`, peserta: pes, nominal: formatRupiah(nomValue) }];
         }
       }
       skpDetails = { noSurat: curNoSurat, tglSurat: new Date().toLocaleDateString("id-ID", { day: "numeric", month: "long", year: "numeric" }), fileName: curDok, nominal: formatRupiah(nomValue) };
@@ -537,7 +564,7 @@ export const GeneratorTagihan = () => {
         tglTTD: null,
         resiPos: null,
         skpDetails: { noSurat: batchNoSKP, tglSurat: todayStr, fileName: batchDocName, nominal: "Rp 1.121.913.428" },
-        items: [{ jenis: "Iuran THT (3,25% Gaji Pokok Prajurit TNI & ASN Kemhan)", peserta: "266.150", nominal: "Rp 1.121.913.428" }],
+        items: [{ jenis: "Iuran THT (3,25% Penghasilan Prajurit TNI & ASN Kemhan)", peserta: "266.150", nominal: "Rp 1.121.913.428" }],
         satkerList: SATKER_THT_TNI
       },
       {
@@ -570,7 +597,7 @@ export const GeneratorTagihan = () => {
         tglTTD: null,
         resiPos: null,
         skpDetails: { noSurat: batchNoSKP, tglSurat: todayStr, fileName: batchDocName, nominal: "Rp 14.225.000.000" },
-        items: [{ jenis: "Iuran THT (3,25% Gaji Pokok Anggota POLRI & PNS Polri)", peserta: "142.200", nominal: "Rp 14.225.000.000" }],
+        items: [{ jenis: "Iuran THT (3,25% Penghasilan Anggota POLRI & PNS Polri)", peserta: "142.200", nominal: "Rp 14.225.000.000" }],
         satkerList: SATKER_THT_POLRI
       },
       {
@@ -603,7 +630,7 @@ export const GeneratorTagihan = () => {
         tglTTD: null,
         resiPos: null,
         skpDetails: { noSurat: batchNoSKP, tglSurat: todayStr, fileName: batchDocName, nominal: "Rp 41.710.000.000" },
-        items: [{ jenis: "Iuran Pensiun (4,75% Gaji Pokok Prajurit TNI & ASN Kemhan)", peserta: "266.150", nominal: "Rp 41.710.000.000" }],
+        items: [{ jenis: "Iuran Pensiun (4,75% Penghasilan Prajurit TNI & ASN Kemhan)", peserta: "266.150", nominal: "Rp 41.710.000.000" }],
         satkerList: SATKER_PENSIUN_TNI
       },
       {
@@ -636,7 +663,7 @@ export const GeneratorTagihan = () => {
         tglTTD: null,
         resiPos: null,
         skpDetails: { noSurat: batchNoSKP, tglSurat: todayStr, fileName: batchDocName, nominal: "Rp 20.805.000.000" },
-        items: [{ jenis: "Iuran Pensiun (4,75% Gaji Pokok Anggota POLRI & PNS Polri)", peserta: "142.200", nominal: "Rp 20.805.000.000" }],
+        items: [{ jenis: "Iuran Pensiun (4,75% Penghasilan Anggota POLRI & PNS Polri)", peserta: "142.200", nominal: "Rp 20.805.000.000" }],
         satkerList: SATKER_PENSIUN_POLRI
       }
     ];
@@ -703,17 +730,21 @@ export const GeneratorTagihan = () => {
   const [monFilterDanaJKK, setMonFilterDanaJKK] = useState("Semua");
   const [monFilterDanaJKM, setMonFilterDanaJKM] = useState("Semua");
   const [monSearchTerm, setMonSearchTerm] = useState("");
+  const [expandedMonRows, setExpandedMonRows] = useState({});
+  const toggleMonRow = (id) => setExpandedMonRows((prev) => ({ ...prev, [id]: !prev[id] }));
 
   const [monitoringSKPList, setMonitoringSKPList] = useState([
+    // THT — DISIMPAN SECARA TOTAL (SUM TNI + POLRI) DENGAN BREAKDOWN
     {
-      id: "SKP-PFK-THT-TNI",
-      danaType: "THT_TNI",
-      namaDana: "THT TNI",
-      jenisIuran: "Iuran Tabungan Hari Tua (THT) TNI & ASN Kemhan",
-      kodeTarif: "3,25% Gaji Pokok",
+      id: "SKP-PFK-THT-SUM",
+      isSumGroup: true,
+      danaType: "THT_ALL",
+      namaDana: "THT (Total TNI + Polri)",
+      jenisIuran: "Iuran Tabungan Hari Tua (THT) Gabungan TNI & POLRI (3,25%)",
+      kodeTarif: "3,25% Penghasilan",
       tarif: "3,25%",
-      peserta: 266150,
-      matraUtama: "TNI & ASN Kemhan",
+      peserta: 408350,
+      matraUtama: "TNI, Kemhan & POLRI (Gabungan)",
       noSuratTagihan: "1190/KU.06.06/KMR.N/IX/2026",
       tglSuratTagihan: "15 September 2026",
       tglSuratDiterima: "16 September 2026",
@@ -722,67 +753,51 @@ export const GeneratorTagihan = () => {
       tglSKP: "14 September 2026",
       tglTerimaDana: "",
       bankTujuan: "Bank Mandiri - Rek. Giro Penampungan Iuran Kemenkeu",
-      nominalDanaSKP: 28540000000,
-      danaTHT: 28540000000,
+      nominalDanaSKP: 42765000000,
+      danaTHT: 42765000000,
       danaPensiun: 0,
-      nominalDiterima: 28540000000,
+      nominalDiterima: 42765000000,
       statusDana: "Dana Belum Diterima",
       statusTagihan: "Dana Belum Diterima",
       statusProses: "Dalam Monitoring",
       namaPejabat: "Helmi I Satriyo",
       jabatan: "Direktur Keuangan dan Manajemen Resiko",
+      breakdown: [
+        {
+          id: "SKP-PFK-THT-TNI",
+          matra: "TNI",
+          namaDana: "THT TNI",
+          matraLabel: "TNI & ASN Kemhan",
+          peserta: 266150,
+          nominal: 28540000000
+        },
+        {
+          id: "SKP-PFK-THT-POLRI",
+          matra: "POLRI",
+          namaDana: "THT POLRI",
+          matraLabel: "POLRI & PNS Polri",
+          peserta: 142200,
+          nominal: 14225000000
+        }
+      ],
       riwayatStatus: [
         {
           tanggal: "15 September 2026",
           status: "Dana Belum Diterima",
-          catatan: "Surat tagihan resmi 1190/KU.06.06/KMR.N/IX/2026 diterbitkan ke Kemenkeu RI (menunggu realisasi penerimaan dana)",
+          catatan: "Surat tagihan THT Total (SUM TNI & POLRI) 1190/KU.06.06/KMR.N/IX/2026 diterbitkan ke Kemenkeu RI",
           user: "Helmi I Satriyo"
         }
       ],
       satkerList: SATKER_THT_TNI
     },
-    {
-      id: "SKP-PFK-THT-POLRI",
-      danaType: "THT_POLRI",
-      namaDana: "THT POLRI",
-      jenisIuran: "Iuran Tabungan Hari Tua (THT) Anggota POLRI & PNS Polri",
-      kodeTarif: "3,25% Gaji Pokok",
-      tarif: "3,25%",
-      peserta: 142200,
-      matraUtama: "POLRI & PNS Polri",
-      noSuratTagihan: "1191/KU.06.06/KMR.N/IX/2026",
-      tglSuratTagihan: "15 September 2026",
-      tglSuratDiterima: "",
-      statusSuratTagihan: "Terbit (Tergenerate)",
-      noSKP: "S-184/PB.2/2026",
-      tglSKP: "14 September 2026",
-      tglTerimaDana: "",
-      bankTujuan: "Bank Mandiri - Rek. Giro Penampungan Iuran Kemenkeu",
-      nominalDanaSKP: 14225000000,
-      danaTHT: 14225000000,
-      danaPensiun: 0,
-      nominalDiterima: 14225000000,
-      statusDana: "Surat Belum Diterima",
-      statusTagihan: "Surat Belum Diterima",
-      statusProses: "Dalam Monitoring",
-      namaPejabat: "Helmi I Satriyo",
-      jabatan: "Direktur Keuangan dan Manajemen Resiko",
-      riwayatStatus: [
-        {
-          tanggal: "15 September 2026",
-          status: "Surat Belum Diterima",
-          catatan: "Surat tagihan resmi 1191/KU.06.06/KMR.N/IX/2026 diterbitkan ke Kemenkeu RI (menunggu tanda terima surat)",
-          user: "Helmi I Satriyo"
-        }
-      ],
-      satkerList: SATKER_THT_POLRI
-    },
+    // PENSIUN — TETAP TERPISAH PER MATRA (TIDAK DI-SUM)
     {
       id: "SKP-PFK-PEN-TNI",
+      isSumGroup: false,
       danaType: "PENSIUN_TNI",
       namaDana: "Pensiun TNI",
       jenisIuran: "Iuran Pensiun Prajurit TNI & ASN Kemhan",
-      kodeTarif: "4,75% Gaji Pokok",
+      kodeTarif: "4,75% Penghasilan",
       tarif: "4,75%",
       peserta: 266150,
       matraUtama: "TNI & ASN Kemhan",
@@ -815,10 +830,11 @@ export const GeneratorTagihan = () => {
     },
     {
       id: "SKP-PFK-PEN-POLRI",
+      isSumGroup: false,
       danaType: "PENSIUN_POLRI",
       namaDana: "Pensiun POLRI",
       jenisIuran: "Iuran Pensiun Anggota POLRI & PNS Polri",
-      kodeTarif: "4,75% Gaji Pokok",
+      kodeTarif: "4,75% Penghasilan",
       tarif: "4,75%",
       peserta: 142200,
       matraUtama: "POLRI & PNS Polri",
@@ -854,9 +870,10 @@ export const GeneratorTagihan = () => {
   const [monitoringJKKList, setMonitoringJKKList] = useState([
     {
       id: "JKK-001",
+      isSumGroup: true,
       program: "JKK",
       danaType: "JKK_ALL",
-      namaDana: "JKK (TNI & POLRI)",
+      namaDana: "JKK (Total TNI + Polri)",
       jenisIuran: "Iuran JKK Prajurit TNI & Anggota POLRI (0,62%)",
       kodeTarif: "0,62% Basis Gaji Pokok",
       matraUtama: "TNI, Kemhan & POLRI (14.328 Personel)",
@@ -878,6 +895,10 @@ export const GeneratorTagihan = () => {
       namaPejabat: "HELMI I. SATRIYONO",
       jabatan: "DIREKTUR KEUANGAN DAN MANAJEMEN RISIKO",
       rincianSplit: "TNI (8.208 org): Rp 1.510.000.000 • POLRI (6.120 org): Rp 1.120.000.000",
+      breakdown: [
+        { id: "JKK-001-TNI", matra: "TNI", namaDana: "JKK TNI", matraLabel: "TNI & ASN Kemhan", peserta: 8208, nominal: 1510000000 },
+        { id: "JKK-001-POLRI", matra: "POLRI", namaDana: "JKK Polri", matraLabel: "POLRI & PNS Polri", peserta: 6120, nominal: 1120000000 }
+      ],
       riwayatStatus: [
         {
           tanggal: "25 Juli 2026",
@@ -892,9 +913,10 @@ export const GeneratorTagihan = () => {
   const [monitoringJKMList, setMonitoringJKMList] = useState([
     {
       id: "JKM-001",
+      isSumGroup: true,
       program: "JKM",
       danaType: "JKM_ALL",
-      namaDana: "JKM (TNI & POLRI)",
+      namaDana: "JKM (Total TNI + Polri)",
       jenisIuran: "Iuran JKM Prajurit TNI & Anggota POLRI (0,81%)",
       kodeTarif: "0,81% Basis Gaji Pokok",
       matraUtama: "TNI, Kemhan & POLRI (14.328 Personel)",
@@ -916,6 +938,10 @@ export const GeneratorTagihan = () => {
       namaPejabat: "HELMI I. SATRIYONO",
       jabatan: "DIREKTUR KEUANGAN DAN MANAJEMEN RISIKO",
       rincianSplit: "TNI (8.208 org): Rp 1.270.000.000 • POLRI (6.120 org): Rp 940.000.000",
+      breakdown: [
+        { id: "JKM-001-TNI", matra: "TNI", namaDana: "JKM TNI", matraLabel: "TNI & ASN Kemhan", peserta: 8208, nominal: 1270000000 },
+        { id: "JKM-001-POLRI", matra: "POLRI", namaDana: "JKM Polri", matraLabel: "POLRI & PNS Polri", peserta: 6120, nominal: 940000000 }
+      ],
       riwayatStatus: [
         {
           tanggal: "25 Juli 2026",
@@ -1078,13 +1104,13 @@ export const GeneratorTagihan = () => {
     const existingHistory = selectedDetailMonitoring.riwayatStatus && selectedDetailMonitoring.riwayatStatus.length > 0
       ? selectedDetailMonitoring.riwayatStatus
       : [
-          {
-            tanggal: selectedDetailMonitoring.tglSuratTagihan || "15 September 2026",
-            status: "Dana Belum Diterima",
-            catatan: "Surat tagihan diterbitkan ke Kemenkeu RI",
-            user: selectedDetailMonitoring.namaPejabat || namaPejabat || "Helmi I Satriyo"
-          }
-        ];
+        {
+          tanggal: selectedDetailMonitoring.tglSuratTagihan || "15 September 2026",
+          status: "Dana Belum Diterima",
+          catatan: "Surat tagihan diterbitkan ke Kemenkeu RI",
+          user: selectedDetailMonitoring.namaPejabat || namaPejabat || "Helmi I Satriyo"
+        }
+      ];
 
     const updatedItem = {
       ...selectedDetailMonitoring,
@@ -1196,7 +1222,7 @@ export const GeneratorTagihan = () => {
     open: false,
     item: null,
     step: 1, // 1: Belum set tanggal surat diterima -> Form Tanggal Surat Diterima
-             // 2: Sudah set tanggal surat diterima -> Form Tanggal Diterima beserta Nominalnya
+    // 2: Sudah set tanggal surat diterima -> Form Tanggal Diterima beserta Nominalnya
     tglSuratDiterima: "",
     tglTerimaDana: "",
     nominalDiterima: "",
@@ -1354,7 +1380,13 @@ export const GeneratorTagihan = () => {
 
   const filteredMonitoringSKP = monitoringSKPList.filter((item) => {
     if (item.statusProses === "Selesai") return false;
-    if (monFilterDanaPFK !== "Semua" && item.danaType !== monFilterDanaPFK) return false;
+    if (monFilterDanaPFK !== "Semua") {
+      if (monFilterDanaPFK === "THT_ALL") {
+        if (!item.danaType?.startsWith("THT")) return false;
+      } else if (item.danaType !== monFilterDanaPFK) {
+        return false;
+      }
+    }
     if (monSearchTerm.trim()) {
       const q = monSearchTerm.toLowerCase();
       const matchSurat = item.noSuratTagihan?.toLowerCase().includes(q);
@@ -1677,545 +1709,640 @@ export const GeneratorTagihan = () => {
 
             {/* FORM PENAGIHAN (THT/PENSIUN, JKK, & JKM) */}
             <form onSubmit={handleGenerate} style={{ width: "100%", boxSizing: "border-box" }}>
-                <div
-                  style={{
-                    display: "grid",
-                    gridTemplateColumns: "1fr 1fr",
-                    gap: 16,
-                    marginBottom: 16,
-                    width: "100%",
-                    boxSizing: "border-box"
-                  }}
-                >
-                  {/* FIELD 1: JENIS DANA */}
-                  <div style={{ minWidth: 0, boxSizing: "border-box" }}>
-                    <label style={{ display: "block", fontSize: 12, fontWeight: 700, color: COLORS.gray800, marginBottom: 6 }}>
-                      Jenis Dana {selectedProgram === "THT_PENSIUN" ? "PFK" : selectedProgram} <span style={{ color: "red" }}>*</span>
-                    </label>
-                    <select
-                      value={jenisIuranPFK}
-                      onChange={(e) => setJenisIuranPFK(e.target.value)}
-                      style={{
-                        width: "100%",
-                        padding: "9px 12px",
-                        borderRadius: 6,
-                        border: `1px solid ${COLORS.gray300}`,
-                        fontSize: 13,
-                        fontWeight: 600,
-                        color: COLORS.gray800,
-                        background: COLORS.white,
-                        outline: "none",
-                        boxSizing: "border-box",
-                        cursor: "pointer"
-                      }}
-                    >
-                      {selectedProgram === "THT_PENSIUN" ? (
-                        <>
-                          <option value="THT_POLRI">THT Polri (3,25%)</option>
-                          <option value="THT_TNI">THT TNI (3,25%)</option>
-                          <option value="PENSIUN_POLRI">Pensiun Polri (4,75%)</option>
-                          <option value="PENSIUN_TNI">Pensiun TNI (4,75%)</option>
-                        </>
-                      ) : selectedProgram === "JKK" ? (
-                        <option value="JKK_ALL">JKK Keseluruhan (TNI & POLRI — 0,62%)</option>
-                      ) : (
-                        <option value="JKM_ALL">JKM Keseluruhan (TNI & POLRI — 0,81%)</option>
-                      )}
-                    </select>
-                    {(selectedProgram === "JKK" || selectedProgram === "JKM") && (
-                      <div style={{ fontSize: 11, color: "#1E40AF", marginTop: 4, display: "flex", alignItems: "center", gap: 4 }}>
-                        <span>ℹ️</span>
-                        <span>
-                          {selectedProgram === "JKK"
-                            ? "1 Surat Tagihan mencakup Prajurit TNI (8.208 org • Rp 1,51 M) & Anggota POLRI (6.120 org • Rp 1,12 M)"
-                            : "1 Surat Tagihan mencakup Prajurit TNI (8.208 org • Rp 1,27 M) & Anggota POLRI (6.120 org • Rp 940 Jt)"}
-                        </span>
-                      </div>
-                    )}
-                  </div>
-
-                  {/* FIELD 2: NOMOR SURAT (FREETEXT UNTUK SEMUA PROGRAM PENAGIHAN) */}
-                  <div style={{ minWidth: 0, boxSizing: "border-box" }}>
-                    <label style={{ display: "block", fontSize: 12, fontWeight: 700, color: COLORS.gray800, marginBottom: 6 }}>
-                      {selectedProgram === "THT_PENSIUN" ? "Nomor Surat PFK" : "Nomor Surat Tagihan"} <span style={{ color: "red" }}>*</span> <span style={{ fontSize: 11, fontWeight: 600, color: COLORS.blue }}>(Free Text)</span>
-                    </label>
-                    <input
-                      type="text"
-                      value={noSurat}
-                      onChange={(e) => setNoSurat(e.target.value)}
-                      placeholder={selectedProgram === "THT_PENSIUN" ? "Masukkan Nomor Surat PFK (cth: S-1156/KU.06.06/KMR.N/V/2026)" : "Masukkan Nomor Surat Tagihan (cth: S-1198/KU.06.06/KMR.N/IX/2026)"}
-                      style={{
-                        width: "100%",
-                        padding: "9px 12px",
-                        borderRadius: 6,
-                        border: `1px solid ${COLORS.gray300}`,
-                        fontSize: 13,
-                        fontFamily: "monospace",
-                        fontWeight: 700,
-                        boxSizing: "border-box",
-                        background: COLORS.white,
-                        color: "#1E40AF",
-                        outline: "none"
-                      }}
-                      required
-                    />
-                    <div style={{ fontSize: 11, color: COLORS.gray500, marginTop: 4 }}>
-                      Nomor surat bebas diinput (free text) sesuai tata naskah kedinasan resmi.
-                    </div>
-                  </div>
-
-                  {/* FIELD KHUSUS JENIS DANA JKK DAN JKM: NOTA DINAS DIVISI KEPESERTAAN & SP DIPA */}
-                  {(selectedProgram === "JKK" || selectedProgram === "JKM") && (
-                    <div
-                      style={{
-                        gridColumn: "1 / -1",
-                        background: "#F0FDF4",
-                        border: "1px solid #BBF7D0",
-                        borderRadius: 8,
-                        padding: "16px 18px",
-                        boxSizing: "border-box",
-                        marginBottom: 4
-                      }}
-                    >
-                      <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 12 }}>
-                        <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
-                          <ShieldCheck size={18} color="#16A34A" />
-                          <span style={{ fontSize: 13, fontWeight: 800, color: "#166534" }}>
-                            Kelengkapan Administrasi Divisi Kepesertaan ({selectedProgram === "JKK" ? "JKK 0,62%" : "JKM 0,81%"})
-                          </span>
-                        </div>
-                        <span style={{ fontSize: 11, background: "#DCFCE7", color: "#15803D", padding: "2px 8px", borderRadius: 10, fontWeight: 700 }}>
-                          Persyaratan Iuran {selectedProgram}
-                        </span>
-                      </div>
-
-                      <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr 1fr", gap: 14 }}>
-                        {/* 1. NOMOR NOTA DINAS DARI DIVISI KEPESERTAAN (FREE TEXT) */}
-                        <div style={{ minWidth: 0, boxSizing: "border-box" }}>
-                          <label style={{ display: "block", fontSize: 11.5, fontWeight: 700, color: COLORS.gray800, marginBottom: 5 }}>
-                            Nomor Nota Dinas dari Divisi Kepesertaan <span style={{ color: "red" }}>*</span>
-                          </label>
-                          <input
-                            type="text"
-                            value={noNotaDinas}
-                            onChange={(e) => setNoNotaDinas(e.target.value)}
-                            placeholder="Cth: ND-108/KEP/VII/2026"
-                            style={{
-                              width: "100%",
-                              padding: "9px 12px",
-                              borderRadius: 6,
-                              border: `1px solid ${COLORS.gray300}`,
-                              fontSize: 12.5,
-                              fontFamily: "monospace",
-                              fontWeight: 700,
-                              color: "#166534",
-                              background: COLORS.white,
-                              outline: "none",
-                              boxSizing: "border-box"
-                            }}
-                            required
-                          />
-                          <div style={{ fontSize: 10.5, color: COLORS.gray500, marginTop: 4 }}>
-                            Free text dari Divisi Kepesertaan
-                          </div>
-                        </div>
-
-                        {/* 2. UPLOAD NOTA DINAS */}
-                        <div style={{ minWidth: 0, boxSizing: "border-box" }}>
-                          <label style={{ display: "block", fontSize: 11.5, fontWeight: 700, color: COLORS.gray800, marginBottom: 5 }}>
-                            Upload Nota Dinas <span style={{ color: "red" }}>*</span>
-                          </label>
-                          <div style={{ display: "flex", gap: 6, alignItems: "center" }}>
-                            <input
-                              type="file"
-                              id="uploadNotaDinas"
-                              onChange={(e) => {
-                                const file = e.target.files[0];
-                                if (file) {
-                                  setNotaDinasFile(file);
-                                  setNotaDinasFileName(file.name);
-                                }
-                              }}
-                              style={{ display: "none" }}
-                              accept=".pdf,.doc,.docx"
-                            />
-                            <label
-                              htmlFor="uploadNotaDinas"
-                              style={{
-                                flex: 1,
-                                display: "flex",
-                                alignItems: "center",
-                                gap: 6,
-                                padding: "9px 10px",
-                                borderRadius: 6,
-                                border: `1px dashed ${notaDinasFileName ? "#16A34A" : COLORS.gray300}`,
-                                background: notaDinasFileName ? "#DCFCE7" : COLORS.white,
-                                cursor: "pointer",
-                                fontSize: 12,
-                                color: notaDinasFileName ? "#166534" : COLORS.gray600,
-                                boxSizing: "border-box",
-                                overflow: "hidden",
-                                whiteSpace: "nowrap",
-                                textOverflow: "ellipsis"
-                              }}
-                              title={notaDinasFileName || "Pilih Berkas Nota Dinas (PDF)"}
-                            >
-                              <UploadCloud size={15} style={{ flexShrink: 0 }} />
-                              <span style={{ overflow: "hidden", textOverflow: "ellipsis", flex: 1, minWidth: 0 }}>
-                                {notaDinasFileName || "Pilih / Upload Nota Dinas"}
-                              </span>
-                            </label>
-                          </div>
-                          <div style={{ fontSize: 10.5, color: COLORS.gray500, marginTop: 4 }}>
-                            Lampiran berkas Nota Dinas (.pdf / .docx)
-                          </div>
-                        </div>
-
-                        {/* 3. NOMOR SP DIPA (FREE TEXT) */}
-                        <div style={{ minWidth: 0, boxSizing: "border-box" }}>
-                          <label style={{ display: "block", fontSize: 11.5, fontWeight: 700, color: COLORS.gray800, marginBottom: 5 }}>
-                            Nomor SP Dipa <span style={{ color: "red" }}>*</span>
-                          </label>
-                          <input
-                            type="text"
-                            value={noSPDipa}
-                            onChange={(e) => setNoSPDipa(e.target.value)}
-                            placeholder="Cth: SP-DIPA-023.01.2.690523/2026"
-                            style={{
-                              width: "100%",
-                              padding: "9px 12px",
-                              borderRadius: 6,
-                              border: `1px solid ${COLORS.gray300}`,
-                              fontSize: 12.5,
-                              fontFamily: "monospace",
-                              fontWeight: 700,
-                              color: "#166534",
-                              background: COLORS.white,
-                              outline: "none",
-                              boxSizing: "border-box"
-                            }}
-                            required
-                          />
-                          <div style={{ fontSize: 10.5, color: COLORS.gray500, marginTop: 4 }}>
-                            Nomor SP DIPA Kemenkeu RI (free text)
-                          </div>
-                        </div>
-                      </div>
-                    </div>
-                  )}
-
-                  {/* FIELD NOMINAL & DOKUMEN KHUSUS JKK & JKM */}
-                  {(selectedProgram === "JKK" || selectedProgram === "JKM") && (
-                    <>
-                      <div style={{ minWidth: 0, boxSizing: "border-box" }}>
-                        <label style={{ display: "block", fontSize: 12, fontWeight: 700, color: COLORS.gray800, marginBottom: 6 }}>
-                          Nominal Tagihan ({getProgramDisplayName()}) <span style={{ color: "red" }}>*</span>
-                        </label>
-                        <input
-                          type="number"
-                          value={nominal}
-                          onChange={(e) => setNominal(e.target.value)}
-                          placeholder="Masukkan nominal tagihan (Rp)..."
-                          style={{
-                            width: "100%",
-                            padding: "9px 12px",
-                            borderRadius: 6,
-                            border: `1px solid ${COLORS.gray300}`,
-                            fontSize: 13.5,
-                            fontWeight: 700,
-                            fontFamily: "monospace",
-                            color: "#1E40AF",
-                            boxSizing: "border-box",
-                            background: COLORS.white,
-                            outline: "none"
-                          }}
-                          required
-                        />
-                        <div style={{ fontSize: 11, color: Number(nominal) > 0 ? COLORS.blue : COLORS.gray400, marginTop: 4 }}>
-                          Terbilang: <strong>{Number(nominal) > 0 ? formatRupiah(Number(nominal)) : "Rp 0"}</strong>
-                        </div>
-                      </div>
-
-                      <div style={{ minWidth: 0, boxSizing: "border-box" }}>
-                        <label style={{ display: "block", fontSize: 12, fontWeight: 700, color: COLORS.gray800, marginBottom: 6 }}>
-                          Dokumen Rekapitulasi Iuran ({selectedProgram}) <span style={{ color: "red" }}>*</span>
-                        </label>
-                        <div style={{ display: "flex", gap: 8, alignItems: "center", width: "100%", minWidth: 0, boxSizing: "border-box" }}>
-                          <div style={{ flex: 1, minWidth: 0, position: "relative" }}>
-                            <input
-                              type="file"
-                              id="fileUploadJKK"
-                              onChange={handleFileUpload}
-                              style={{ display: "none" }}
-                              accept=".pdf,.doc,.docx"
-                            />
-                            <label
-                              htmlFor="fileUploadJKK"
-                              title={dokumenName || `Pilih Berkas Rekap Iuran ${selectedProgram}`}
-                              style={{
-                                display: "flex",
-                                alignItems: "center",
-                                gap: 8,
-                                padding: "9px 12px",
-                                borderRadius: 6,
-                                border: `1px dashed ${dokumenName ? COLORS.blue : COLORS.gray300}`,
-                                background: dokumenName ? "#F0F7FF" : "#F8FAFC",
-                                cursor: "pointer",
-                                fontSize: 12,
-                                color: dokumenName ? COLORS.blueDark : COLORS.gray600,
-                                boxSizing: "border-box",
-                                width: "100%",
-                                minWidth: 0,
-                                overflow: "hidden"
-                              }}
-                            >
-                              <UploadCloud size={16} style={{ flexShrink: 0 }} />
-                              <span style={{ overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap", flex: 1, minWidth: 0 }}>
-                                {dokumenName || `Pilih / Upload Rekap Iuran ${selectedProgram} (PDF)`}
-                              </span>
-                            </label>
-                          </div>
-                        </div>
-                        <div style={{ fontSize: 11, color: COLORS.gray500, marginTop: 4 }}>
-                          Berkas data nominatif pendukung tagihan
-                        </div>
-                      </div>
-                    </>
-                  )}
-
-                  {/* FIELD: PERIHAL SURAT (FREETEXT) */}
-                  <div style={{ gridColumn: "1 / -1", minWidth: 0, boxSizing: "border-box" }}>
-                    <label style={{ display: "block", fontSize: 12, fontWeight: 700, color: COLORS.gray800, marginBottom: 6 }}>
-                      Perihal Surat <span style={{ color: COLORS.gray400, fontWeight: 400 }}>(Freetext)</span>
-                    </label>
-                    <input
-                      type="text"
-                      value={perihal}
-                      onChange={(e) => setPerihal(e.target.value)}
-                      placeholder={getDefaultPerihal()}
-                      style={{
-                        width: "100%",
-                        padding: "9px 12px",
-                        borderRadius: 6,
-                        border: `1px solid ${COLORS.gray300}`,
-                        fontSize: 13,
-                        fontWeight: 500,
-                        color: COLORS.gray900,
-                        background: COLORS.white,
-                        outline: "none",
-                        boxSizing: "border-box"
-                      }}
-                    />
-                    <div style={{ fontSize: 11, color: COLORS.gray500, marginTop: 4 }}>
-                      Ketik perihal surat secara bebas. Jika dikosongkan, surat otomatis menggunakan: <em>"{getDefaultPerihal()}"</em>
-                    </div>
-                  </div>
-
-                  {/* FIELD 3 & 4: HANYA DITAMPILKAN UNTUK THT / PENSIUN */}
-                  {selectedProgram === "THT_PENSIUN" && (
-                    <>
-                      {/* FIELD 3: NOMINAL */}
-                      <div style={{ minWidth: 0, boxSizing: "border-box" }}>
-                        <label style={{ display: "block", fontSize: 12, fontWeight: 700, color: COLORS.gray800, marginBottom: 6 }}>
-                          Nominal Tagihan ({getProgramDisplayName()}) <span style={{ color: "red" }}>*</span>
-                        </label>
-                        <input
-                          type="number"
-                          value={nominal}
-                          onChange={(e) => setNominal(e.target.value)}
-                          placeholder="Masukkan nominal tagihan (Rp)..."
-                          style={{
-                            width: "100%",
-                            padding: "9px 12px",
-                            borderRadius: 6,
-                            border: `1px solid ${COLORS.gray300}`,
-                            fontSize: 13.5,
-                            fontWeight: 700,
-                            fontFamily: "monospace",
-                            color: "#1E40AF",
-                            boxSizing: "border-box",
-                            background: COLORS.white,
-                            outline: "none"
-                          }}
-                          required
-                        />
-                        <div style={{ fontSize: 11, color: Number(nominal) > 0 ? COLORS.blue : COLORS.gray400, marginTop: 4 }}>
-                          Terbilang: <strong>{Number(nominal) > 0 ? formatRupiah(Number(nominal)) : "Rp 0 (Belum diisi)"}</strong>
-                        </div>
-                      </div>
-
-                      {/* FIELD 4: DOKUMEN LAMPIRAN */}
-                      <div style={{ minWidth: 0, boxSizing: "border-box" }}>
-                        <label style={{ display: "block", fontSize: 12, fontWeight: 700, color: COLORS.gray800, marginBottom: 6 }}>
-                          Dokumen Lampiran / Dasar SKP-PFK <span style={{ color: "red" }}>*</span>
-                        </label>
-
-                        <div style={{ display: "flex", gap: 8, alignItems: "center", width: "100%", minWidth: 0, boxSizing: "border-box" }}>
-                          <div style={{ flex: 1, minWidth: 0, position: "relative" }}>
-                            <input
-                              type="file"
-                              id="fileUpload"
-                              onChange={handleFileUpload}
-                              style={{ display: "none" }}
-                              accept=".pdf,.doc,.docx"
-                            />
-                            <label
-                              htmlFor="fileUpload"
-                              title={dokumenName || "Pilih / Upload Dokumen SKP-PFK (PDF)"}
-                              style={{
-                                display: "flex",
-                                alignItems: "center",
-                                gap: 8,
-                                padding: "9px 12px",
-                                borderRadius: 6,
-                                border: `1px dashed ${dokumenName ? COLORS.blue : COLORS.gray300}`,
-                                background: dokumenName ? "#F0F7FF" : "#F8FAFC",
-                                cursor: "pointer",
-                                fontSize: 12,
-                                color: dokumenName ? COLORS.blueDark : COLORS.gray600,
-                                boxSizing: "border-box",
-                                width: "100%",
-                                minWidth: 0,
-                                overflow: "hidden"
-                              }}
-                            >
-                              <UploadCloud size={16} style={{ flexShrink: 0 }} />
-                              <span
-                                style={{
-                                  overflow: "hidden",
-                                  textOverflow: "ellipsis",
-                                  whiteSpace: "nowrap",
-                                  flex: 1,
-                                  minWidth: 0
-                                }}
-                              >
-                                {dokumenName || "Pilih / Upload Berkas SKP-PFK (PDF)"}
-                              </span>
-                            </label>
-                          </div>
-
-                          {dokumenName && (
-                            <Btn
-                              type="button"
-                              variant="outline"
-                              size="sm"
-                              onClick={() => {
-                                setPreview({
-                                  title: `Preview Dokumen: ${dokumenName}`,
-                                  subtitle: `Lampiran ${getProgramDisplayName()} • Periode Juli 2026`,
-                                  type: "skp",
-                                  fileName: dokumenName,
-                                  content: {
-                                    noSurat: noSurat,
-                                    periode: "Juli 2026",
-                                    nominal: formatRupiah(Number(nominal) || 0),
-                                    fileName: dokumenName,
-                                    batchInfo: `${getProgramDisplayName()} — Berkas Lampiran`
-                                  }
-                                });
-                              }}
-                              style={{ padding: "9px 14px", whiteSpace: "nowrap", flexShrink: 0 }}
-                            >
-                              <ExternalLink size={13} style={{ marginRight: 4 }} />
-                              Lihat
-                            </Btn>
-                          )}
-                        </div>
-                      </div>
-                    </>
-                  )}
-                </div>
-
-                {/* FIELD NAMA PEJABAT & JABATAN SEJAJAR */}
-                <div
-                  style={{
-                    display: "grid",
-                    gridTemplateColumns: "1fr 1fr",
-                    gap: 16,
-                    marginBottom: 16,
-                    width: "100%",
-                    boxSizing: "border-box"
-                  }}
-                >
-                  {/* FIELD: NAMA PEJABAT */}
-                  <div style={{ minWidth: 0, boxSizing: "border-box" }}>
-                    <label style={{ display: "block", fontSize: 12, fontWeight: 700, color: COLORS.gray800, marginBottom: 6 }}>
-                      Nama Pejabat <span style={{ color: "red" }}>*</span>
-                    </label>
-                    <input
-                      type="text"
-                      value={namaPejabat}
-                      onChange={(e) => setNamaPejabat(e.target.value)}
-                      placeholder="Contoh: Helmi I Satriyo"
-                      style={{
-                        width: "100%",
-                        padding: "9px 12px",
-                        borderRadius: 6,
-                        border: `1px solid ${COLORS.gray300}`,
-                        fontSize: 13,
-                        fontWeight: 600,
-                        color: COLORS.gray800,
-                        background: COLORS.white,
-                        outline: "none",
-                        boxSizing: "border-box"
-                      }}
-                      required
-                    />
-                    <div style={{ fontSize: 11, color: COLORS.gray500, marginTop: 4 }}>
-                      Nama pejabat penandatangan tagihan
-                    </div>
-                  </div>
-
-                  {/* FIELD: JABATAN */}
-                  <div style={{ minWidth: 0, boxSizing: "border-box" }}>
-                    <label style={{ display: "block", fontSize: 12, fontWeight: 700, color: COLORS.gray800, marginBottom: 6 }}>
-                      Jabatan <span style={{ color: "red" }}>*</span>
-                    </label>
-                    <input
-                      type="text"
-                      value={jabatan}
-                      onChange={(e) => setJabatan(e.target.value)}
-                      placeholder="Contoh: Direktur Keuangan dan Manajemen Resiko"
-                      style={{
-                        width: "100%",
-                        padding: "9px 12px",
-                        borderRadius: 6,
-                        border: `1px solid ${COLORS.gray300}`,
-                        fontSize: 13,
-                        fontWeight: 600,
-                        color: COLORS.gray800,
-                        background: COLORS.white,
-                        outline: "none",
-                        boxSizing: "border-box"
-                      }}
-                      required
-                    />
-                    <div style={{ fontSize: 11, color: COLORS.gray500, marginTop: 4 }}>
-                      Jabatan pejabat penandatangan
-                    </div>
-                  </div>
-                </div>
-
-                {/* Tombol Generate Tagihan */}
-                <div style={{ display: "flex", justifyContent: "flex-end", alignItems: "center", borderTop: `1px solid ${COLORS.gray200}`, paddingTop: 14 }}>
-                  <Btn
-                    type="submit"
-                    disabled={isGenerating}
+              <div
+                style={{
+                  display: "grid",
+                  gridTemplateColumns: "1fr 1fr",
+                  gap: 16,
+                  marginBottom: 16,
+                  width: "100%",
+                  boxSizing: "border-box"
+                }}
+              >
+                {/* BATCH PENAGIHAN KHUSUS THT / PENSIUN */}
+                {selectedProgram === "THT_PENSIUN" && (
+                  <div
                     style={{
-                      background: COLORS.blue,
-                      padding: "10px 24px",
-                      fontSize: 13,
-                      fontWeight: 700,
-                      display: "flex",
-                      alignItems: "center",
-                      gap: 6
+                      gridColumn: "1 / -1",
+                      background: "#EFF6FF",
+                      border: "1px solid #BFDBFE",
+                      borderRadius: 8,
+                      padding: "14px 18px",
+                      boxSizing: "border-box"
                     }}
                   >
-                    <Eye size={15} />
-                    Preview & Terbitkan Tagihan {getProgramDisplayName()}
-                  </Btn>
+                    <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 10 }}>
+                      <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
+                        <span style={{ fontSize: 13, fontWeight: 800, color: "#1E40AF" }}>
+                          📅 Siklus Penagihan PFK (2 Batch per Bulan):
+                        </span>
+                      </div>
+                      <span style={{ fontSize: 11, background: "#DBEAFE", color: "#1D4ED8", padding: "2px 8px", borderRadius: 10, fontWeight: 700 }}>
+                        Sinkron ke Modul Kalkulator &amp; Rekonsiliasi Iuran
+                      </span>
+                    </div>
+
+                    <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 12 }}>
+                      <div
+                        onClick={() => setBatchPFK("BATCH_1")}
+                        style={{
+                          border: `2px solid ${batchPFK === "BATCH_1" ? "#2563EB" : "#CBD5E1"}`,
+                          background: batchPFK === "BATCH_1" ? "#FFFFFF" : "#F8FAFC",
+                          borderRadius: 8,
+                          padding: "12px 14px",
+                          cursor: "pointer",
+                          boxShadow: batchPFK === "BATCH_1" ? "0 2px 4px rgba(37,99,235,0.15)" : "none",
+                          transition: "all 0.15s"
+                        }}
+                      >
+                        <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
+                          <input
+                            type="radio"
+                            name="batchPFK"
+                            checked={batchPFK === "BATCH_1"}
+                            onChange={() => setBatchPFK("BATCH_1")}
+                            style={{ cursor: "pointer" }}
+                          />
+                          <strong style={{ fontSize: 12.5, color: "#1E3A8A" }}>
+                            Batch 1 (Gaji Induk / Tanggal 1)
+                          </strong>
+                        </div>
+                        <div style={{ fontSize: 11.5, color: COLORS.gray600, marginTop: 4, marginLeft: 22 }}>
+                          Cut-off Data Kepesertaan: <strong>Akhir Bulan Sebelumnya (31 Agustus 2026)</strong>
+                        </div>
+                        <div style={{ fontSize: 10.5, color: "#2563EB", marginTop: 2, marginLeft: 22 }}>
+                          Dasar SKP: No. S-180/PB.2/2026 &bull; Gaji Induk
+                        </div>
+                      </div>
+
+                      <div
+                        onClick={() => setBatchPFK("BATCH_2")}
+                        style={{
+                          border: `2px solid ${batchPFK === "BATCH_2" ? "#2563EB" : "#CBD5E1"}`,
+                          background: batchPFK === "BATCH_2" ? "#FFFFFF" : "#F8FAFC",
+                          borderRadius: 8,
+                          padding: "12px 14px",
+                          cursor: "pointer",
+                          boxShadow: batchPFK === "BATCH_2" ? "0 2px 4px rgba(37,99,235,0.15)" : "none",
+                          transition: "all 0.15s"
+                        }}
+                      >
+                        <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
+                          <input
+                            type="radio"
+                            name="batchPFK"
+                            checked={batchPFK === "BATCH_2"}
+                            onChange={() => setBatchPFK("BATCH_2")}
+                            style={{ cursor: "pointer" }}
+                          />
+                          <strong style={{ fontSize: 12.5, color: "#1E3A8A" }}>
+                            Batch 2 (Gaji Susulan &amp; Rapel / Tanggal 15)
+                          </strong>
+                        </div>
+                        <div style={{ fontSize: 11.5, color: COLORS.gray600, marginTop: 4, marginLeft: 22 }}>
+                          Cut-off Data Kepesertaan: <strong>Tanggal 14 Bulan Berjalan (14 September 2026)</strong>
+                        </div>
+                        <div style={{ fontSize: 10.5, color: "#2563EB", marginTop: 2, marginLeft: 22 }}>
+                          Dasar SKP: No. S-184/PB.2/2026 &bull; Mutasi &amp; Susulan
+                        </div>
+                      </div>
+                    </div>
+
+                    <div style={{ fontSize: 11, color: "#1D4ED8", marginTop: 8 }}>
+                      💡 <em>Nilai SKP yang di-input oleh Officer di form ini menjadi nilai penetapan resmi yang otomatis menjadi pembanding di Tab Perbandingan SKP modul Kalkulator Iuran.</em>
+                    </div>
+                  </div>
+                )}
+
+                {/* FIELD 1: JENIS DANA */}
+                <div style={{ minWidth: 0, boxSizing: "border-box" }}>
+                  <label style={{ display: "block", fontSize: 12, fontWeight: 700, color: COLORS.gray800, marginBottom: 6 }}>
+                    Jenis Dana {selectedProgram === "THT_PENSIUN" ? "PFK" : selectedProgram} <span style={{ color: "red" }}>*</span>
+                  </label>
+                  <select
+                    value={jenisIuranPFK}
+                    onChange={(e) => setJenisIuranPFK(e.target.value)}
+                    style={{
+                      width: "100%",
+                      padding: "9px 12px",
+                      borderRadius: 6,
+                      border: `1px solid ${COLORS.gray300}`,
+                      fontSize: 13,
+                      fontWeight: 600,
+                      color: COLORS.gray800,
+                      background: COLORS.white,
+                      outline: "none",
+                      boxSizing: "border-box",
+                      cursor: "pointer"
+                    }}
+                  >
+                    {selectedProgram === "THT_PENSIUN" ? (
+                      <>
+                        <option value="THT_POLRI">THT Polri (3,25%)</option>
+                        <option value="THT_TNI">THT TNI (3,25%)</option>
+                        <option value="PENSIUN_POLRI">Pensiun Polri (4,75%)</option>
+                        <option value="PENSIUN_TNI">Pensiun TNI (4,75%)</option>
+                      </>
+                    ) : selectedProgram === "JKK" ? (
+                      <option value="JKK_ALL">JKK Keseluruhan (TNI & POLRI — 0,62%)</option>
+                    ) : (
+                      <option value="JKM_ALL">JKM Keseluruhan (TNI & POLRI — 0,81%)</option>
+                    )}
+                  </select>
+                  {(selectedProgram === "JKK" || selectedProgram === "JKM") && (
+                    <div style={{ fontSize: 11, color: "#1E40AF", marginTop: 4, display: "flex", alignItems: "center", gap: 4 }}>
+                      <span>ℹ️</span>
+                      <span>
+                        {selectedProgram === "JKK"
+                          ? "1 Surat Tagihan mencakup Prajurit TNI (8.208 org • Rp 1,51 M) & Anggota POLRI (6.120 org • Rp 1,12 M)"
+                          : "1 Surat Tagihan mencakup Prajurit TNI (8.208 org • Rp 1,27 M) & Anggota POLRI (6.120 org • Rp 940 Jt)"}
+                      </span>
+                    </div>
+                  )}
                 </div>
-              </form>
+
+                {/* FIELD 2: NOMOR SURAT (FREETEXT UNTUK SEMUA PROGRAM PENAGIHAN) */}
+                <div style={{ minWidth: 0, boxSizing: "border-box" }}>
+                  <label style={{ display: "block", fontSize: 12, fontWeight: 700, color: COLORS.gray800, marginBottom: 6 }}>
+                    {selectedProgram === "THT_PENSIUN" ? "Nomor Surat PFK" : "Nomor Surat Tagihan"} <span style={{ color: "red" }}>*</span> <span style={{ fontSize: 11, fontWeight: 600, color: COLORS.blue }}>(Free Text)</span>
+                  </label>
+                  <input
+                    type="text"
+                    value={noSurat}
+                    onChange={(e) => setNoSurat(e.target.value)}
+                    placeholder={selectedProgram === "THT_PENSIUN" ? "Masukkan Nomor Surat PFK (cth: S-1156/KU.06.06/KMR.N/V/2026)" : "Masukkan Nomor Surat Tagihan (cth: S-1198/KU.06.06/KMR.N/IX/2026)"}
+                    style={{
+                      width: "100%",
+                      padding: "9px 12px",
+                      borderRadius: 6,
+                      border: `1px solid ${COLORS.gray300}`,
+                      fontSize: 13,
+                      fontFamily: "monospace",
+                      fontWeight: 700,
+                      boxSizing: "border-box",
+                      background: COLORS.white,
+                      color: "#1E40AF",
+                      outline: "none"
+                    }}
+                    required
+                  />
+                  <div style={{ fontSize: 11, color: COLORS.gray500, marginTop: 4 }}>
+                    Nomor surat bebas diinput (free text) sesuai tata naskah kedinasan resmi.
+                  </div>
+                </div>
+
+                {/* FIELD KHUSUS JENIS DANA JKK DAN JKM: NOTA DINAS DIVISI KEPESERTAAN & SP DIPA */}
+                {(selectedProgram === "JKK" || selectedProgram === "JKM") && (
+                  <div
+                    style={{
+                      gridColumn: "1 / -1",
+                      background: "#F0FDF4",
+                      border: "1px solid #BBF7D0",
+                      borderRadius: 8,
+                      padding: "16px 18px",
+                      boxSizing: "border-box",
+                      marginBottom: 4
+                    }}
+                  >
+                    <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 12 }}>
+                      <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
+                        <ShieldCheck size={18} color="#16A34A" />
+                        <span style={{ fontSize: 13, fontWeight: 800, color: "#166534" }}>
+                          Kelengkapan Administrasi Divisi Kepesertaan ({selectedProgram === "JKK" ? "JKK 0,62%" : "JKM 0,81%"})
+                        </span>
+                      </div>
+                      <span style={{ fontSize: 11, background: "#DCFCE7", color: "#15803D", padding: "2px 8px", borderRadius: 10, fontWeight: 700 }}>
+                        Persyaratan Iuran {selectedProgram}
+                      </span>
+                    </div>
+
+                    <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr 1fr", gap: 14 }}>
+                      {/* 1. NOMOR NOTA DINAS DARI DIVISI KEPESERTAAN (FREE TEXT) */}
+                      <div style={{ minWidth: 0, boxSizing: "border-box" }}>
+                        <label style={{ display: "block", fontSize: 11.5, fontWeight: 700, color: COLORS.gray800, marginBottom: 5 }}>
+                          Nomor Nota Dinas dari Divisi Kepesertaan <span style={{ color: "red" }}>*</span>
+                        </label>
+                        <input
+                          type="text"
+                          value={noNotaDinas}
+                          onChange={(e) => setNoNotaDinas(e.target.value)}
+                          placeholder="Cth: ND-108/KEP/VII/2026"
+                          style={{
+                            width: "100%",
+                            padding: "9px 12px",
+                            borderRadius: 6,
+                            border: `1px solid ${COLORS.gray300}`,
+                            fontSize: 12.5,
+                            fontFamily: "monospace",
+                            fontWeight: 700,
+                            color: "#166534",
+                            background: COLORS.white,
+                            outline: "none",
+                            boxSizing: "border-box"
+                          }}
+                          required
+                        />
+                        <div style={{ fontSize: 10.5, color: COLORS.gray500, marginTop: 4 }}>
+                          Free text dari Divisi Kepesertaan
+                        </div>
+                      </div>
+
+                      {/* 2. UPLOAD NOTA DINAS */}
+                      <div style={{ minWidth: 0, boxSizing: "border-box" }}>
+                        <label style={{ display: "block", fontSize: 11.5, fontWeight: 700, color: COLORS.gray800, marginBottom: 5 }}>
+                          Upload Nota Dinas <span style={{ color: "red" }}>*</span>
+                        </label>
+                        <div style={{ display: "flex", gap: 6, alignItems: "center" }}>
+                          <input
+                            type="file"
+                            id="uploadNotaDinas"
+                            onChange={(e) => {
+                              const file = e.target.files[0];
+                              if (file) {
+                                setNotaDinasFile(file);
+                                setNotaDinasFileName(file.name);
+                              }
+                            }}
+                            style={{ display: "none" }}
+                            accept=".pdf,.doc,.docx"
+                          />
+                          <label
+                            htmlFor="uploadNotaDinas"
+                            style={{
+                              flex: 1,
+                              display: "flex",
+                              alignItems: "center",
+                              gap: 6,
+                              padding: "9px 10px",
+                              borderRadius: 6,
+                              border: `1px dashed ${notaDinasFileName ? "#16A34A" : COLORS.gray300}`,
+                              background: notaDinasFileName ? "#DCFCE7" : COLORS.white,
+                              cursor: "pointer",
+                              fontSize: 12,
+                              color: notaDinasFileName ? "#166534" : COLORS.gray600,
+                              boxSizing: "border-box",
+                              overflow: "hidden",
+                              whiteSpace: "nowrap",
+                              textOverflow: "ellipsis"
+                            }}
+                            title={notaDinasFileName || "Pilih Berkas Nota Dinas (PDF)"}
+                          >
+                            <UploadCloud size={15} style={{ flexShrink: 0 }} />
+                            <span style={{ overflow: "hidden", textOverflow: "ellipsis", flex: 1, minWidth: 0 }}>
+                              {notaDinasFileName || "Pilih / Upload Nota Dinas"}
+                            </span>
+                          </label>
+                        </div>
+                        <div style={{ fontSize: 10.5, color: COLORS.gray500, marginTop: 4 }}>
+                          Lampiran berkas Nota Dinas (.pdf / .docx)
+                        </div>
+                      </div>
+
+                      {/* 3. NOMOR SP DIPA (FREE TEXT) */}
+                      <div style={{ minWidth: 0, boxSizing: "border-box" }}>
+                        <label style={{ display: "block", fontSize: 11.5, fontWeight: 700, color: COLORS.gray800, marginBottom: 5 }}>
+                          Nomor SP Dipa <span style={{ color: "red" }}>*</span>
+                        </label>
+                        <input
+                          type="text"
+                          value={noSPDipa}
+                          onChange={(e) => setNoSPDipa(e.target.value)}
+                          placeholder="Cth: SP-DIPA-023.01.2.690523/2026"
+                          style={{
+                            width: "100%",
+                            padding: "9px 12px",
+                            borderRadius: 6,
+                            border: `1px solid ${COLORS.gray300}`,
+                            fontSize: 12.5,
+                            fontFamily: "monospace",
+                            fontWeight: 700,
+                            color: "#166534",
+                            background: COLORS.white,
+                            outline: "none",
+                            boxSizing: "border-box"
+                          }}
+                          required
+                        />
+                        <div style={{ fontSize: 10.5, color: COLORS.gray500, marginTop: 4 }}>
+                          Nomor SP DIPA Kemenkeu RI (free text)
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                )}
+
+                {/* FIELD NOMINAL & DOKUMEN KHUSUS JKK & JKM */}
+                {(selectedProgram === "JKK" || selectedProgram === "JKM") && (
+                  <>
+                    <div style={{ minWidth: 0, boxSizing: "border-box" }}>
+                      <label style={{ display: "block", fontSize: 12, fontWeight: 700, color: COLORS.gray800, marginBottom: 6 }}>
+                        Nominal Tagihan ({getProgramDisplayName()}) <span style={{ color: "red" }}>*</span>
+                      </label>
+                      <input
+                        type="number"
+                        value={nominal}
+                        onChange={(e) => setNominal(e.target.value)}
+                        placeholder="Masukkan nominal tagihan (Rp)..."
+                        style={{
+                          width: "100%",
+                          padding: "9px 12px",
+                          borderRadius: 6,
+                          border: `1px solid ${COLORS.gray300}`,
+                          fontSize: 13.5,
+                          fontWeight: 700,
+                          fontFamily: "monospace",
+                          color: "#1E40AF",
+                          boxSizing: "border-box",
+                          background: COLORS.white,
+                          outline: "none"
+                        }}
+                        required
+                      />
+                      <div style={{ fontSize: 11, color: Number(nominal) > 0 ? COLORS.blue : COLORS.gray400, marginTop: 4 }}>
+                        Terbilang: <strong>{Number(nominal) > 0 ? formatRupiah(Number(nominal)) : "Rp 0"}</strong>
+                      </div>
+                    </div>
+
+                    <div style={{ minWidth: 0, boxSizing: "border-box" }}>
+                      <label style={{ display: "block", fontSize: 12, fontWeight: 700, color: COLORS.gray800, marginBottom: 6 }}>
+                        Dokumen Rekapitulasi Iuran ({selectedProgram}) <span style={{ color: "red" }}>*</span>
+                      </label>
+                      <div style={{ display: "flex", gap: 8, alignItems: "center", width: "100%", minWidth: 0, boxSizing: "border-box" }}>
+                        <div style={{ flex: 1, minWidth: 0, position: "relative" }}>
+                          <input
+                            type="file"
+                            id="fileUploadJKK"
+                            onChange={handleFileUpload}
+                            style={{ display: "none" }}
+                            accept=".pdf,.doc,.docx"
+                          />
+                          <label
+                            htmlFor="fileUploadJKK"
+                            title={dokumenName || `Pilih Berkas Rekap Iuran ${selectedProgram}`}
+                            style={{
+                              display: "flex",
+                              alignItems: "center",
+                              gap: 8,
+                              padding: "9px 12px",
+                              borderRadius: 6,
+                              border: `1px dashed ${dokumenName ? COLORS.blue : COLORS.gray300}`,
+                              background: dokumenName ? "#F0F7FF" : "#F8FAFC",
+                              cursor: "pointer",
+                              fontSize: 12,
+                              color: dokumenName ? COLORS.blueDark : COLORS.gray600,
+                              boxSizing: "border-box",
+                              width: "100%",
+                              minWidth: 0,
+                              overflow: "hidden"
+                            }}
+                          >
+                            <UploadCloud size={16} style={{ flexShrink: 0 }} />
+                            <span style={{ overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap", flex: 1, minWidth: 0 }}>
+                              {dokumenName || `Pilih / Upload Rekap Iuran ${selectedProgram} (PDF)`}
+                            </span>
+                          </label>
+                        </div>
+                      </div>
+                      <div style={{ fontSize: 11, color: COLORS.gray500, marginTop: 4 }}>
+                        Berkas data nominatif pendukung tagihan
+                      </div>
+                    </div>
+                  </>
+                )}
+
+                {/* FIELD: PERIHAL SURAT (FREETEXT) */}
+                <div style={{ gridColumn: "1 / -1", minWidth: 0, boxSizing: "border-box" }}>
+                  <label style={{ display: "block", fontSize: 12, fontWeight: 700, color: COLORS.gray800, marginBottom: 6 }}>
+                    Perihal Surat <span style={{ color: COLORS.gray400, fontWeight: 400 }}>(Freetext)</span>
+                  </label>
+                  <input
+                    type="text"
+                    value={perihal}
+                    onChange={(e) => setPerihal(e.target.value)}
+                    placeholder={getDefaultPerihal()}
+                    style={{
+                      width: "100%",
+                      padding: "9px 12px",
+                      borderRadius: 6,
+                      border: `1px solid ${COLORS.gray300}`,
+                      fontSize: 13,
+                      fontWeight: 500,
+                      color: COLORS.gray900,
+                      background: COLORS.white,
+                      outline: "none",
+                      boxSizing: "border-box"
+                    }}
+                  />
+                  <div style={{ fontSize: 11, color: COLORS.gray500, marginTop: 4 }}>
+                    Ketik perihal surat secara bebas. Jika dikosongkan, surat otomatis menggunakan: <em>"{getDefaultPerihal()}"</em>
+                  </div>
+                </div>
+
+                {/* FIELD 3 & 4: HANYA DITAMPILKAN UNTUK THT / PENSIUN */}
+                {selectedProgram === "THT_PENSIUN" && (
+                  <>
+                    {/* FIELD 3: NOMINAL */}
+                    <div style={{ minWidth: 0, boxSizing: "border-box" }}>
+                      <label style={{ display: "block", fontSize: 12, fontWeight: 700, color: COLORS.gray800, marginBottom: 6 }}>
+                        Nominal Tagihan ({getProgramDisplayName()}) <span style={{ color: "red" }}>*</span>
+                      </label>
+                      <input
+                        type="number"
+                        value={nominal}
+                        onChange={(e) => setNominal(e.target.value)}
+                        placeholder="Masukkan nominal tagihan (Rp)..."
+                        style={{
+                          width: "100%",
+                          padding: "9px 12px",
+                          borderRadius: 6,
+                          border: `1px solid ${COLORS.gray300}`,
+                          fontSize: 13.5,
+                          fontWeight: 700,
+                          fontFamily: "monospace",
+                          color: "#1E40AF",
+                          boxSizing: "border-box",
+                          background: COLORS.white,
+                          outline: "none"
+                        }}
+                        required
+                      />
+                      <div style={{ fontSize: 11, color: Number(nominal) > 0 ? COLORS.blue : COLORS.gray400, marginTop: 4 }}>
+                        Terbilang: <strong>{Number(nominal) > 0 ? formatRupiah(Number(nominal)) : "Rp 0 (Belum diisi)"}</strong>
+                      </div>
+                    </div>
+
+                    {/* FIELD 4: DOKUMEN LAMPIRAN */}
+                    <div style={{ minWidth: 0, boxSizing: "border-box" }}>
+                      <label style={{ display: "block", fontSize: 12, fontWeight: 700, color: COLORS.gray800, marginBottom: 6 }}>
+                        Dokumen Lampiran / Dasar SKP-PFK <span style={{ color: "red" }}>*</span>
+                      </label>
+
+                      <div style={{ display: "flex", gap: 8, alignItems: "center", width: "100%", minWidth: 0, boxSizing: "border-box" }}>
+                        <div style={{ flex: 1, minWidth: 0, position: "relative" }}>
+                          <input
+                            type="file"
+                            id="fileUpload"
+                            onChange={handleFileUpload}
+                            style={{ display: "none" }}
+                            accept=".pdf,.doc,.docx"
+                          />
+                          <label
+                            htmlFor="fileUpload"
+                            title={dokumenName || "Pilih / Upload Dokumen SKP-PFK (PDF)"}
+                            style={{
+                              display: "flex",
+                              alignItems: "center",
+                              gap: 8,
+                              padding: "9px 12px",
+                              borderRadius: 6,
+                              border: `1px dashed ${dokumenName ? COLORS.blue : COLORS.gray300}`,
+                              background: dokumenName ? "#F0F7FF" : "#F8FAFC",
+                              cursor: "pointer",
+                              fontSize: 12,
+                              color: dokumenName ? COLORS.blueDark : COLORS.gray600,
+                              boxSizing: "border-box",
+                              width: "100%",
+                              minWidth: 0,
+                              overflow: "hidden"
+                            }}
+                          >
+                            <UploadCloud size={16} style={{ flexShrink: 0 }} />
+                            <span
+                              style={{
+                                overflow: "hidden",
+                                textOverflow: "ellipsis",
+                                whiteSpace: "nowrap",
+                                flex: 1,
+                                minWidth: 0
+                              }}
+                            >
+                              {dokumenName || "Pilih / Upload Berkas SKP-PFK (PDF)"}
+                            </span>
+                          </label>
+                        </div>
+
+                        {dokumenName && (
+                          <Btn
+                            type="button"
+                            variant="outline"
+                            size="sm"
+                            onClick={() => {
+                              setPreview({
+                                title: `Preview Dokumen: ${dokumenName}`,
+                                subtitle: `Lampiran ${getProgramDisplayName()} • Periode Juli 2026`,
+                                type: "skp",
+                                fileName: dokumenName,
+                                content: {
+                                  noSurat: noSurat,
+                                  periode: "Juli 2026",
+                                  nominal: formatRupiah(Number(nominal) || 0),
+                                  fileName: dokumenName,
+                                  batchInfo: `${getProgramDisplayName()} — Berkas Lampiran`
+                                }
+                              });
+                            }}
+                            style={{ padding: "9px 14px", whiteSpace: "nowrap", flexShrink: 0 }}
+                          >
+                            <ExternalLink size={13} style={{ marginRight: 4 }} />
+                            Lihat
+                          </Btn>
+                        )}
+                      </div>
+                    </div>
+                  </>
+                )}
+              </div>
+
+              {/* FIELD NAMA PEJABAT & JABATAN SEJAJAR */}
+              <div
+                style={{
+                  display: "grid",
+                  gridTemplateColumns: "1fr 1fr",
+                  gap: 16,
+                  marginBottom: 16,
+                  width: "100%",
+                  boxSizing: "border-box"
+                }}
+              >
+                {/* FIELD: NAMA PEJABAT */}
+                <div style={{ minWidth: 0, boxSizing: "border-box" }}>
+                  <label style={{ display: "block", fontSize: 12, fontWeight: 700, color: COLORS.gray800, marginBottom: 6 }}>
+                    Nama Pejabat <span style={{ color: "red" }}>*</span>
+                  </label>
+                  <input
+                    type="text"
+                    value={namaPejabat}
+                    onChange={(e) => setNamaPejabat(e.target.value)}
+                    placeholder="Contoh: Helmi I Satriyo"
+                    style={{
+                      width: "100%",
+                      padding: "9px 12px",
+                      borderRadius: 6,
+                      border: `1px solid ${COLORS.gray300}`,
+                      fontSize: 13,
+                      fontWeight: 600,
+                      color: COLORS.gray800,
+                      background: COLORS.white,
+                      outline: "none",
+                      boxSizing: "border-box"
+                    }}
+                    required
+                  />
+                  <div style={{ fontSize: 11, color: COLORS.gray500, marginTop: 4 }}>
+                    Nama pejabat penandatangan tagihan
+                  </div>
+                </div>
+
+                {/* FIELD: JABATAN */}
+                <div style={{ minWidth: 0, boxSizing: "border-box" }}>
+                  <label style={{ display: "block", fontSize: 12, fontWeight: 700, color: COLORS.gray800, marginBottom: 6 }}>
+                    Jabatan <span style={{ color: "red" }}>*</span>
+                  </label>
+                  <input
+                    type="text"
+                    value={jabatan}
+                    onChange={(e) => setJabatan(e.target.value)}
+                    placeholder="Contoh: Direktur Keuangan dan Manajemen Resiko"
+                    style={{
+                      width: "100%",
+                      padding: "9px 12px",
+                      borderRadius: 6,
+                      border: `1px solid ${COLORS.gray300}`,
+                      fontSize: 13,
+                      fontWeight: 600,
+                      color: COLORS.gray800,
+                      background: COLORS.white,
+                      outline: "none",
+                      boxSizing: "border-box"
+                    }}
+                    required
+                  />
+                  <div style={{ fontSize: 11, color: COLORS.gray500, marginTop: 4 }}>
+                    Jabatan pejabat penandatangan
+                  </div>
+                </div>
+              </div>
+
+              {/* Tombol Generate Tagihan */}
+              <div style={{ display: "flex", justifyContent: "flex-end", alignItems: "center", borderTop: `1px solid ${COLORS.gray200}`, paddingTop: 14 }}>
+                <Btn
+                  type="submit"
+                  disabled={isGenerating}
+                  style={{
+                    background: COLORS.blue,
+                    padding: "10px 24px",
+                    fontSize: 13,
+                    fontWeight: 700,
+                    display: "flex",
+                    alignItems: "center",
+                    gap: 6
+                  }}
+                >
+                  <Eye size={15} />
+                  Preview & Terbitkan Tagihan {getProgramDisplayName()}
+                </Btn>
+              </div>
+            </form>
           </div>
         </div>
       )}
@@ -2402,11 +2529,10 @@ export const GeneratorTagihan = () => {
                       color: COLORS.gray800
                     }}
                   >
-                    <option value="Semua">Semua Surat Dana PFK (4 Surat)</option>
-                    <option value="THT_TNI">THT TNI (Prajurit TNI & Kemhan)</option>
-                    <option value="THT_POLRI">THT POLRI (Anggota & PNS Polri)</option>
-                    <option value="PENSIUN_TNI">Pensiun TNI (Prajurit TNI & Kemhan)</option>
-                    <option value="PENSIUN_POLRI">Pensiun POLRI (Anggota & PNS Polri)</option>
+                    <option value="Semua">Semua Surat Dana PFK</option>
+                    <option value="THT_ALL">THT Total (SUM TNI &amp; POLRI)</option>
+                    <option value="PENSIUN_TNI">Pensiun TNI (Prajurit TNI &amp; Kemhan)</option>
+                    <option value="PENSIUN_POLRI">Pensiun POLRI (Anggota &amp; PNS Polri)</option>
                   </select>
                 </div>
               )}
@@ -2501,94 +2627,190 @@ export const GeneratorTagihan = () => {
                     ) : (
                       filteredMonitoringSKP.map((item) => {
                         const isTHT = item.danaType?.startsWith("THT");
+                        const hasBreakdown = Boolean(item.isSumGroup && item.breakdown?.length);
+                        const isExpanded = Boolean(expandedMonRows[item.id]);
                         const badgeColor =
-                          item.danaType === "THT_TNI" ? { bg: "#EFF6FF", text: "#1D4ED8", border: "#BFDBFE" } :
-                          item.danaType === "THT_POLRI" ? { bg: "#EEF2FF", text: "#4338CA", border: "#C7D2FE" } :
-                          item.danaType === "PENSIUN_TNI" ? { bg: "#ECFDF5", text: "#047857", border: "#A7F3D0" } :
-                          { bg: "#F0FDFA", text: "#0F766E", border: "#99F6E4" };
+                          isTHT
+                            ? { bg: "#EFF6FF", text: "#1D4ED8", border: "#BFDBFE" }
+                            : item.danaType === "PENSIUN_TNI"
+                            ? { bg: "#ECFDF5", text: "#047857", border: "#A7F3D0" }
+                            : { bg: "#F0FDFA", text: "#0F766E", border: "#99F6E4" };
                         const stBadge = getStatusTagihanBadge(item);
 
                         return (
-                          <tr key={item.id} style={{ borderBottom: `1px solid ${COLORS.gray100}` }}>
-                            <td style={{ padding: "12px 14px", whiteSpace: "nowrap" }}>
-                              <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
-                                <Calendar size={13} color="#2563EB" />
-                                <span style={{ fontWeight: 700, fontSize: 12.5, color: COLORS.gray900 }}>
-                                  {item.tglSuratTagihan || "15 Sep 2026"}
+                          <Fragment key={item.id}>
+                            <tr
+                              onClick={hasBreakdown ? () => toggleMonRow(item.id) : undefined}
+                              style={{
+                                borderBottom: `1px solid ${COLORS.gray100}`,
+                                cursor: hasBreakdown ? "pointer" : "default",
+                                background: isExpanded ? "#F8FAFC" : "transparent"
+                              }}
+                            >
+                              <td style={{ padding: "12px 14px", whiteSpace: "nowrap" }}>
+                                <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
+                                  <Calendar size={13} color="#2563EB" />
+                                  <span style={{ fontWeight: 700, fontSize: 12.5, color: COLORS.gray900 }}>
+                                    {item.tglSuratTagihan || "15 Sep 2026"}
+                                  </span>
+                                </div>
+                              </td>
+                              <td style={{ padding: "12px 14px" }}>
+                                <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
+                                  {hasBreakdown && (
+                                    <span
+                                      style={{
+                                        width: 20,
+                                        height: 20,
+                                        borderRadius: 5,
+                                        background: isExpanded ? "#EFF6FF" : "#F1F5F9",
+                                        color: isExpanded ? "#2563EB" : COLORS.gray500,
+                                        display: "inline-flex",
+                                        alignItems: "center",
+                                        justifyContent: "center",
+                                        flexShrink: 0
+                                      }}
+                                    >
+                                      {isExpanded ? <ChevronDown size={13} /> : <ChevronRight size={13} />}
+                                    </span>
+                                  )}
+                                  <div>
+                                    <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
+                                      <span style={{ fontWeight: 700, fontSize: 13, color: COLORS.gray900 }}>
+                                        {item.namaDana || "Dana PFK"}
+                                      </span>
+                                      {hasBreakdown && (
+                                        <span
+                                          style={{
+                                            fontSize: 10,
+                                            fontWeight: 700,
+                                            padding: "1px 6px",
+                                            borderRadius: 4,
+                                            background: "#EFF6FF",
+                                            color: "#1D4ED8"
+                                          }}
+                                        >
+                                          Total SUM
+                                        </span>
+                                      )}
+                                    </div>
+                                    {hasBreakdown && (
+                                      <div style={{ fontSize: 10.5, color: COLORS.gray400, marginTop: 1 }}>
+                                        Klik untuk breakdown TNI &amp; Polri
+                                      </div>
+                                    )}
+                                  </div>
+                                </div>
+                              </td>
+                              <td style={{ padding: "12px 14px" }}>
+                                <div style={{ fontFamily: "monospace", fontWeight: 700, fontSize: 12.5, color: COLORS.gray900 }}>
+                                  {item.noSuratTagihan}
+                                </div>
+                                <div style={{ fontSize: 11, color: COLORS.gray500, marginTop: 2 }}>
+                                  {item.matraUtama}
+                                </div>
+                              </td>
+                              <td style={{ padding: "12px 14px" }}>
+                                <div style={{ fontFamily: "monospace", fontWeight: 700, color: COLORS.blue }}>
+                                  {item.noSKP}
+                                </div>
+                              </td>
+                              <td style={{ padding: "12px 14px", textAlign: "right" }}>
+                                <div style={{ fontFamily: "monospace", fontWeight: 800, fontSize: 13, color: badgeColor.text }}>
+                                  {fmtB(item.nominalDanaSKP)}
+                                </div>
+                              </td>
+                              <td style={{ padding: "12px 14px", textAlign: "center" }}>
+                                <span
+                                  style={{
+                                    display: "inline-flex",
+                                    alignItems: "center",
+                                    gap: 5,
+                                    padding: "3px 8px",
+                                    borderRadius: 6,
+                                    fontSize: 11,
+                                    fontWeight: 700,
+                                    background: stBadge.bg,
+                                    color: stBadge.text,
+                                    border: `1px solid ${stBadge.border}`
+                                  }}
+                                >
+                                  {renderStatusIcon(stBadge.label)}
+                                  {stBadge.label}
                                 </span>
-                              </div>
-                            </td>
-                            <td style={{ padding: "12px 14px" }}>
-                              <div style={{ fontWeight: 700, fontSize: 13, color: COLORS.gray900 }}>
-                                {item.namaDana || "Dana PFK"}
-                              </div>
-                            </td>
-                            <td style={{ padding: "12px 14px" }}>
-                              <div style={{ fontFamily: "monospace", fontWeight: 700, fontSize: 12.5, color: COLORS.gray900 }}>
-                                {item.noSuratTagihan}
-                              </div>
-                              <div style={{ fontSize: 11, color: COLORS.gray500, marginTop: 2 }}>
-                                {item.matraUtama}
-                              </div>
-                            </td>
-                            <td style={{ padding: "12px 14px" }}>
-                              <div style={{ fontFamily: "monospace", fontWeight: 700, color: COLORS.blue }}>
-                                {item.noSKP}
-                              </div>
-                            </td>
-                            <td style={{ padding: "12px 14px", textAlign: "right" }}>
-                              <div style={{ fontFamily: "monospace", fontWeight: 800, fontSize: 13, color: badgeColor.text }}>
-                                {fmtB(item.nominalDanaSKP)}
-                              </div>
-                            </td>
-                            <td style={{ padding: "12px 14px", textAlign: "center" }}>
-                              <span
-                                style={{
-                                  display: "inline-flex",
-                                  alignItems: "center",
-                                  gap: 5,
-                                  padding: "3px 8px",
-                                  borderRadius: 6,
-                                  fontSize: 11,
-                                  fontWeight: 700,
-                                  background: stBadge.bg,
-                                  color: stBadge.text,
-                                  border: `1px solid ${stBadge.border}`
-                                }}
-                              >
-                                {renderStatusIcon(stBadge.label)}
-                                {stBadge.label}
-                              </span>
-                            </td>
-                            <td style={{ padding: "12px 14px", textAlign: "center" }}>
-                              <Btn
-                                size="xs"
-                                variant="outline"
-                                style={{
-                                  padding: "5px 14px",
-                                  fontSize: 12,
-                                  fontWeight: 700,
-                                  display: "inline-flex",
-                                  alignItems: "center",
-                                  gap: 5,
-                                  borderColor: COLORS.gray300,
-                                  color: COLORS.blue,
-                                  background: "#FFFFFF"
-                                }}
-                                onClick={() => handleOpenDetailModal(item)}
-                              >
-                                <Eye size={13} />
-                                Detail
-                              </Btn>
-                            </td>
-                          </tr>
+                              </td>
+                              <td style={{ padding: "12px 14px", textAlign: "center" }}>
+                                <Btn
+                                  size="xs"
+                                  variant="outline"
+                                  style={{
+                                    padding: "5px 14px",
+                                    fontSize: 12,
+                                    fontWeight: 700,
+                                    display: "inline-flex",
+                                    alignItems: "center",
+                                    gap: 5,
+                                    borderColor: COLORS.gray300,
+                                    color: COLORS.blue,
+                                    background: "#FFFFFF"
+                                  }}
+                                  onClick={(e) => {
+                                    e.stopPropagation();
+                                    handleOpenDetailModal(item);
+                                  }}
+                                >
+                                  <Eye size={13} />
+                                  Detail
+                                </Btn>
+                              </td>
+                            </tr>
+                            {hasBreakdown &&
+                              isExpanded &&
+                              item.breakdown.map((sub) => (
+                                <tr key={sub.id} style={{ background: "#FAFBFC", borderBottom: `1px solid ${COLORS.gray100}` }}>
+                                  <td style={{ padding: "8px 14px" }}></td>
+                                  <td style={{ padding: "8px 14px 8px 40px" }}>
+                                    <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
+                                      <span style={{ color: COLORS.gray300 }}>└</span>
+                                      <span style={{ fontWeight: 600, color: COLORS.gray700, fontSize: 12 }}>
+                                        {sub.namaDana}
+                                      </span>
+                                      <span
+                                        style={{
+                                          fontSize: 10,
+                                          fontWeight: 600,
+                                          padding: "1px 6px",
+                                          borderRadius: 4,
+                                          background: sub.matra === "TNI" ? "#EFF6FF" : "#F0FDF4",
+                                          color: sub.matra === "TNI" ? "#1D4ED8" : "#047857"
+                                        }}
+                                      >
+                                        {sub.matra}
+                                      </span>
+                                    </div>
+                                  </td>
+                                  <td style={{ padding: "8px 14px", fontSize: 11, color: COLORS.gray500 }}>
+                                    {sub.matraLabel} ({fmtNum(sub.peserta)} jiwa)
+                                  </td>
+                                  <td style={{ padding: "8px 14px", fontSize: 11, color: COLORS.gray400, fontFamily: "monospace" }}>
+                                    {item.noSKP}
+                                  </td>
+                                  <td style={{ padding: "8px 14px", textAlign: "right", fontFamily: "monospace", fontWeight: 700, fontSize: 12, color: COLORS.gray700 }}>
+                                    {fmtB(sub.nominal)}
+                                  </td>
+                                  <td colSpan={2} style={{ padding: "8px 14px", textAlign: "center", fontSize: 11, color: COLORS.gray400 }}>
+                                    Rincian SUM
+                                  </td>
+                                </tr>
+                              ))}
+                          </Fragment>
                         );
                       })
                     )}
                   </tbody>
                   <tfoot>
                     <tr style={{ background: "#F8FAFC", borderTop: `2px solid ${COLORS.gray300}`, fontWeight: 800 }}>
-                      <td colSpan={3} style={{ padding: "12px 14px", textAlign: "right" }}>
+                      <td colSpan={4} style={{ padding: "12px 14px", textAlign: "right" }}>
                         Total Realisasi Dana SKP-PFK ({filteredMonitoringSKP.length} Surat Tagihan):
                       </td>
                       <td style={{ padding: "12px 14px", textAlign: "right", fontFamily: "monospace", color: COLORS.blue, fontSize: 13 }}>
@@ -2627,93 +2849,185 @@ export const GeneratorTagihan = () => {
                     ) : (
                       (monitoringProgram === "JKK" ? filteredMonitoringJKK : filteredMonitoringJKM).map((item) => {
                         const stBadge = getStatusTagihanBadge(item);
+                        const hasBreakdown = Boolean(item.isSumGroup && item.breakdown?.length);
+                        const isExpanded = Boolean(expandedMonRows[item.id]);
                         return (
-                          <tr key={item.id} style={{ borderBottom: `1px solid ${COLORS.gray100}` }}>
-                            <td style={{ padding: "12px 14px", whiteSpace: "nowrap" }}>
-                              <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
-                                <Calendar size={13} color="#059669" />
-                                <span style={{ fontWeight: 700, fontSize: 12.5, color: COLORS.gray900 }}>
-                                  {item.tglSuratTagihan || "24 Jul 2026"}
+                          <Fragment key={item.id}>
+                            <tr
+                              onClick={hasBreakdown ? () => toggleMonRow(item.id) : undefined}
+                              style={{
+                                borderBottom: `1px solid ${COLORS.gray100}`,
+                                cursor: hasBreakdown ? "pointer" : "default",
+                                background: isExpanded ? "#F8FAFC" : "transparent"
+                              }}
+                            >
+                              <td style={{ padding: "12px 14px", whiteSpace: "nowrap" }}>
+                                <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
+                                  <Calendar size={13} color="#059669" />
+                                  <span style={{ fontWeight: 700, fontSize: 12.5, color: COLORS.gray900 }}>
+                                    {item.tglSuratTagihan || "24 Jul 2026"}
+                                  </span>
+                                </div>
+                              </td>
+                              <td style={{ padding: "12px 14px" }}>
+                                <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
+                                  {hasBreakdown && (
+                                    <span
+                                      style={{
+                                        width: 20,
+                                        height: 20,
+                                        borderRadius: 5,
+                                        background: isExpanded ? "#ECFDF5" : "#F1F5F9",
+                                        color: isExpanded ? "#047857" : COLORS.gray500,
+                                        display: "inline-flex",
+                                        alignItems: "center",
+                                        justifyContent: "center",
+                                        flexShrink: 0
+                                      }}
+                                    >
+                                      {isExpanded ? <ChevronDown size={13} /> : <ChevronRight size={13} />}
+                                    </span>
+                                  )}
+                                  <div>
+                                    <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
+                                      <span style={{ fontWeight: 700, fontSize: 13, color: COLORS.gray900 }}>
+                                        {item.namaDana || item.program}
+                                      </span>
+                                      {hasBreakdown && (
+                                        <span
+                                          style={{
+                                            fontSize: 10,
+                                            fontWeight: 700,
+                                            padding: "1px 6px",
+                                            borderRadius: 4,
+                                            background: "#ECFDF5",
+                                            color: "#047857"
+                                          }}
+                                        >
+                                          Total SUM
+                                        </span>
+                                      )}
+                                    </div>
+                                    {hasBreakdown && (
+                                      <div style={{ fontSize: 10.5, color: COLORS.gray400, marginTop: 1 }}>
+                                        Klik untuk breakdown TNI &amp; Polri
+                                      </div>
+                                    )}
+                                  </div>
+                                </div>
+                              </td>
+                              <td style={{ padding: "12px 14px" }}>
+                                <div style={{ fontFamily: "monospace", fontWeight: 700, color: COLORS.gray900 }}>
+                                  {item.noSuratTagihan}
+                                </div>
+                                <div style={{ fontSize: 11, color: COLORS.gray500, marginTop: 2 }}>
+                                  {item.matraUtama}
+                                </div>
+                                {item.noNotaDinas && (
+                                  <div style={{ fontSize: 10.5, color: "#166534", marginTop: 2, display: "flex", alignItems: "center", gap: 4 }}>
+                                    <span>ND: <strong>{item.noNotaDinas}</strong></span>
+                                    {item.namaNotaDinas && <span title={item.namaNotaDinas}>📎</span>}
+                                  </div>
+                                )}
+                                {item.noSPDipa && (
+                                  <div style={{ fontSize: 10.5, color: "#1E40AF", marginTop: 1 }}>
+                                    SP DIPA: <strong>{item.noSPDipa}</strong>
+                                  </div>
+                                )}
+                              </td>
+                              <td style={{ padding: "12px 14px", textAlign: "right" }}>
+                                <div style={{ fontFamily: "monospace", fontWeight: 800, fontSize: 13, color: monitoringTheme.primary }}>
+                                  {fmtB(item.nominalDiterima)}
+                                </div>
+                              </td>
+                              <td style={{ padding: "12px 14px", textAlign: "center" }}>
+                                <span
+                                  style={{
+                                    display: "inline-flex",
+                                    alignItems: "center",
+                                    gap: 5,
+                                    padding: "3px 8px",
+                                    borderRadius: 6,
+                                    fontSize: 11,
+                                    fontWeight: 700,
+                                    background: stBadge.bg,
+                                    color: stBadge.text,
+                                    border: `1px solid ${stBadge.border}`
+                                  }}
+                                >
+                                  {renderStatusIcon(stBadge.label)}
+                                  {stBadge.label}
                                 </span>
-                              </div>
-                            </td>
-                            <td style={{ padding: "12px 14px" }}>
-                              <div style={{ fontWeight: 700, fontSize: 13, color: COLORS.gray900 }}>
-                                {item.namaDana || item.program}
-                              </div>
-                            </td>
-                            <td style={{ padding: "12px 14px" }}>
-                              <div style={{ fontFamily: "monospace", fontWeight: 700, color: COLORS.gray900 }}>
-                                {item.noSuratTagihan}
-                              </div>
-                              <div style={{ fontSize: 11, color: COLORS.gray500, marginTop: 2 }}>
-                                {item.matraUtama}
-                              </div>
-                              {item.noNotaDinas && (
-                                <div style={{ fontSize: 10.5, color: "#166534", marginTop: 2, display: "flex", alignItems: "center", gap: 4 }}>
-                                  <span>ND: <strong>{item.noNotaDinas}</strong></span>
-                                  {item.namaNotaDinas && <span title={item.namaNotaDinas}>📎</span>}
-                                </div>
-                              )}
-                              {item.noSPDipa && (
-                                <div style={{ fontSize: 10.5, color: "#1E40AF", marginTop: 1 }}>
-                                  SP DIPA: <strong>{item.noSPDipa}</strong>
-                                </div>
-                              )}
-                            </td>
-                            <td style={{ padding: "12px 14px", textAlign: "right" }}>
-                              <div style={{ fontFamily: "monospace", fontWeight: 800, fontSize: 13, color: monitoringTheme.primary }}>
-                                {fmtB(item.nominalDiterima)}
-                              </div>
-                            </td>
-                            <td style={{ padding: "12px 14px", textAlign: "center" }}>
-                              <span
-                                style={{
-                                  display: "inline-flex",
-                                  alignItems: "center",
-                                  gap: 5,
-                                  padding: "3px 8px",
-                                  borderRadius: 6,
-                                  fontSize: 11,
-                                  fontWeight: 700,
-                                  background: stBadge.bg,
-                                  color: stBadge.text,
-                                  border: `1px solid ${stBadge.border}`
-                                }}
-                              >
-                                {renderStatusIcon(stBadge.label)}
-                                {stBadge.label}
-                              </span>
-                            </td>
-                            <td style={{ padding: "12px 14px", textAlign: "center" }}>
-                              <Btn
-                                size="xs"
-                                variant="outline"
-                                style={{
-                                  padding: "5px 14px",
-                                  fontSize: 12,
-                                  fontWeight: 700,
-                                  display: "inline-flex",
-                                  alignItems: "center",
-                                  gap: 5,
-                                  borderColor: COLORS.gray300,
-                                  color: COLORS.blue,
-                                  background: "#FFFFFF"
-                                }}
-                                onClick={() => handleOpenDetailModal(item)}
-                              >
-                                <Eye size={13} />
-                                Detail
-                              </Btn>
-                            </td>
-                          </tr>
+                              </td>
+                              <td style={{ padding: "12px 14px", textAlign: "center" }}>
+                                <Btn
+                                  size="xs"
+                                  variant="outline"
+                                  style={{
+                                    padding: "5px 14px",
+                                    fontSize: 12,
+                                    fontWeight: 700,
+                                    display: "inline-flex",
+                                    alignItems: "center",
+                                    gap: 5,
+                                    borderColor: COLORS.gray300,
+                                    color: COLORS.blue,
+                                    background: "#FFFFFF"
+                                  }}
+                                  onClick={(e) => {
+                                    e.stopPropagation();
+                                    handleOpenDetailModal(item);
+                                  }}
+                                >
+                                  <Eye size={13} />
+                                  Detail
+                                </Btn>
+                              </td>
+                            </tr>
+                            {hasBreakdown &&
+                              isExpanded &&
+                              item.breakdown.map((sub) => (
+                                <tr key={sub.id} style={{ background: "#FAFBFC", borderBottom: `1px solid ${COLORS.gray100}` }}>
+                                  <td style={{ padding: "8px 14px" }}></td>
+                                  <td style={{ padding: "8px 14px 8px 40px" }}>
+                                    <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
+                                      <span style={{ color: COLORS.gray300 }}>└</span>
+                                      <span style={{ fontWeight: 600, color: COLORS.gray700, fontSize: 12 }}>
+                                        {sub.namaDana}
+                                      </span>
+                                      <span
+                                        style={{
+                                          fontSize: 10,
+                                          fontWeight: 600,
+                                          padding: "1px 6px",
+                                          borderRadius: 4,
+                                          background: sub.matra === "TNI" ? "#EFF6FF" : "#F0FDF4",
+                                          color: sub.matra === "TNI" ? "#1D4ED8" : "#047857"
+                                        }}
+                                      >
+                                        {sub.matra}
+                                      </span>
+                                    </div>
+                                  </td>
+                                  <td style={{ padding: "8px 14px", fontSize: 11, color: COLORS.gray500 }}>
+                                    {sub.matraLabel} ({fmtNum(sub.peserta)} personel)
+                                  </td>
+                                  <td style={{ padding: "8px 14px", textAlign: "right", fontFamily: "monospace", fontWeight: 700, fontSize: 12, color: COLORS.gray700 }}>
+                                    {fmtB(sub.nominal)}
+                                  </td>
+                                  <td colSpan={2} style={{ padding: "8px 14px", textAlign: "center", fontSize: 11, color: COLORS.gray400 }}>
+                                    Rincian SUM
+                                  </td>
+                                </tr>
+                              ))}
+                          </Fragment>
                         );
                       })
                     )}
                   </tbody>
                   <tfoot>
                     <tr style={{ background: "#F8FAFC", borderTop: `2px solid ${COLORS.gray300}`, fontWeight: 800 }}>
-                      <td colSpan={2} style={{ padding: "12px 14px", textAlign: "right" }}>
+                      <td colSpan={3} style={{ padding: "12px 14px", textAlign: "right" }}>
                         Total Realisasi Iuran {monitoringProgram}:
                       </td>
                       <td style={{ padding: "12px 14px", textAlign: "right", fontFamily: "monospace", color: monitoringTheme.primary, fontSize: 13 }}>
@@ -3577,7 +3891,7 @@ export const GeneratorTagihan = () => {
                         onClick={(e) => {
                           try {
                             if (e.target.showPicker) e.target.showPicker();
-                          } catch (err) {}
+                          } catch (err) { }
                         }}
                         onChange={(e) => setUpdateStatusModal({ ...updateStatusModal, tglSuratDiterima: e.target.value, error: "" })}
                         style={{
@@ -3743,7 +4057,7 @@ export const GeneratorTagihan = () => {
                         onClick={(e) => {
                           try {
                             if (e.target.showPicker) e.target.showPicker();
-                          } catch (err) {}
+                          } catch (err) { }
                         }}
                         onChange={(e) => setUpdateStatusModal({ ...updateStatusModal, tglTerimaDana: e.target.value, error: "" })}
                         style={{
@@ -3920,5 +4234,6 @@ export const GeneratorTagihan = () => {
 
     </div>
   );
+
 };
 

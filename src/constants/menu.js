@@ -51,9 +51,17 @@ export const MENU = [
         icon: "dollar",
         label: "Administrasi Iuran Peserta",
         children: [
-          { id: "kalkulator", label: "Perhitungan Iuran Peserta" },
+          {
+            id: "kalkulator",
+            label: "Perhitungan Iuran",
+            children: [
+              { id: "kalkulator_tht", label: "THT / Pensiun" },
+              { id: "kalkulator_jkk", label: "JKK" },
+              { id: "kalkulator_jkm", label: "JKM" },
+            ],
+          },
           { id: "tagihan", label: "Penagihan Iuran Ke Kemenkeu" },
-          { id: "rekonsiliasi", label: "Rekonsiliasi Penerimaan Dana" },
+          { id: "rekonsiliasi", label: "Penerimaan Data Kepesertaan" },
         ],
       },
     ],
@@ -99,7 +107,14 @@ export const MENU = [
         label: "Penagihan Pengembangan Manfaat",
         children: [
           { id: "imbaljasa_flagging", label: "Imbal Jasa — Flagging Kredit" },
-          { id: "imbaljasa_auth", label: "Imbal Jasa — Auth Digital" },
+          {
+            id: "imbaljasa_auth",
+            label: "Imbal Jasa — Auth Digital",
+            children: [
+              { id: "imbaljasa_auth_rekap", label: "Rekap Pembayaran Pensiun" },
+              { id: "imbaljasa_auth_tagihan", label: "Tagihan Imbal Jasa" },
+            ],
+          },
           { id: "tlimbaljasa", label: "Imbal Jasa Taspen Life" },
           { id: "konfigurasi_manfaat", label: "Parameter Suku Bunga" },
         ],

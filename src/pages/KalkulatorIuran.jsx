@@ -1,4 +1,4 @@
-import { useState, useMemo, Fragment } from "react";
+import { useState, useMemo, Fragment, useEffect } from "react";
 import {
   ChevronLeft,
   ChevronRight,
@@ -21,10 +21,18 @@ import {
   Sparkles,
   Copy,
   Check,
-  RotateCcw
+  RotateCcw,
+  Wallet,
+  Receipt,
+  ShieldCheck,
+  CheckCheck
 } from "lucide-react";
 import { COLORS } from "../constants/colors";
 import { PreviewModal } from "../components/common/PreviewModal";
+import { SatkerModal } from "../components/common/SatkerModal";
+import { RekonKasPenerimaan } from "../components/rekonsiliasi/RekonKasPenerimaan";
+import { RekonThtSKP } from "../components/rekonsiliasi/RekonThtSKP";
+import { RekonKepesertaanBNBA } from "../components/rekonsiliasi/RekonKepesertaanBNBA";
 
 // Format currency IDR
 const fmtRupiah = (val) => {
@@ -728,7 +736,28 @@ const POLRI_PRESETS = {
   ]
 };
 
-export const KalkulatorIuran = () => {
+export const KalkulatorIuran = ({ defaultSubMenu = "tht_pensiun" }) => {
+  // Sub-Menu: "tht_pensiun" | "jkk" | "jkm"
+  const [activeSubMenu, setActiveSubMenu] = useState(defaultSubMenu || "tht_pensiun");
+
+  useEffect(() => {
+    if (defaultSubMenu) {
+      setActiveSubMenu(defaultSubMenu);
+    }
+  }, [defaultSubMenu]);
+
+  // Tab per Sub-Menu:
+  // THT/Pensiun Tabs: "skp_penerimaan" | "skp_kepesertaan" | "kepesertaan_bnba" | "kalkulator_rekap"
+  const [tabTHT, setTabTHT] = useState("skp_penerimaan");
+
+  // JKK Tabs: "tagihan_penerimaan" | "kepesertaan_bnba"
+  const [tabJKK, setTabJKK] = useState("tagihan_penerimaan");
+
+  // JKM Tabs: "tagihan_penerimaan" | "kepesertaan_bnba"
+  const [tabJKM, setTabJKM] = useState("tagihan_penerimaan");
+
+  // Modal breakdown satker
+  const [satkerModalData, setSatkerModalData] = useState(null);
   // Main view mode: "rekap" (Rekapitulasi Iuran & Monitoring) | "simulasi" (Kalkulator Simulasi Interaktif)
   const [activeTab, setActiveTab] = useState("rekap");
 
@@ -1212,227 +1241,383 @@ PROYEKSI 1 TAHUN: ${fmtRupiah(simResult.tahunan)}`;
     });
   };
 
+  const activeSubMenuMeta =
+    activeSubMenu === "tht_pensiun"
+      ? { accent: "#2563EB", hint: "THT 3,25% & Pensiun 4,75% • Basis Penghasilan" }
+      : activeSubMenu === "jkk"
+      ? { accent: "#059669", hint: "JKK 0,62% • Basis Gaji Pokok" }
+      : { accent: "#0D9488", hint: "JKM 0,81% • Basis Gaji Pokok" };
+
   return (
-    <div style={{ display: "flex", flexDirection: "column", gap: 20, fontFamily: "inherit" }}>
+    <div style={{ display: "flex", flexDirection: "column", gap: 16, fontFamily: "inherit" }}>
       {/* Preview Modal for Excel/PDF */}
       <PreviewModal preview={preview} onClose={() => setPreview(null)} />
+      {/* Satker Breakdown Modal */}
+      <SatkerModal data={satkerModalData} onClose={() => setSatkerModalData(null)} />
 
       {/* =========================================================================
-          TOP BREADCRUMB & HEADER AREA
+          COMPACT HEADER: PERIODE, PILIH PROGRAM (THT/PENSIUN | JKK | JKM), AKSI
          ========================================================================= */}
-      <div>
-        {/* Breadcrumb */}
-        <div style={{ display: "flex", alignItems: "center", gap: 6, fontSize: 13, color: COLORS.gray500, marginBottom: 8 }}>
-          <span style={{ cursor: "pointer", color: COLORS.gray600, fontWeight: 500 }}>Perhitungan Iuran</span>
-          <span style={{ color: COLORS.gray400 }}>/</span>
-          <span style={{ color: COLORS.gray800, fontWeight: 600 }}>
-            {activeTab === "rekap" ? `Rekapitulasi ${periodeLabel}` : "Kalkulator & Simulasi Iuran"}
-          </span>
-        </div>
-
-        {/* Title, Month Selector & Action Buttons Row */}
-        <div
-          style={{
-            display: "flex",
-            justifyContent: "space-between",
-            alignItems: "center",
-            flexWrap: "wrap",
-            gap: 16
-          }}
-        >
-          {/* Left: Nav Chevrons, Month Heading, Status Badge */}
-          <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
-            {/* Prev Month */}
+      <div
+        style={{
+          display: "flex",
+          justifyContent: "space-between",
+          alignItems: "center",
+          flexWrap: "wrap",
+          gap: 12
+        }}
+      >
+        {/* Left: Month Navigator & Status */}
+        <div style={{ display: "flex", alignItems: "center", gap: 10, flexWrap: "wrap" }}>
+          <div
+            style={{
+              display: "inline-flex",
+              alignItems: "center",
+              background: COLORS.white,
+              border: `1px solid ${COLORS.gray200}`,
+              borderRadius: 10,
+              padding: "3px 4px",
+              gap: 4
+            }}
+          >
             <button
               onClick={handlePrevMonth}
               title="Bulan sebelumnya"
               style={{
-                width: 34,
-                height: 34,
-                borderRadius: 8,
-                border: `1px solid ${COLORS.gray200}`,
-                background: COLORS.white,
+                width: 30,
+                height: 30,
+                borderRadius: 7,
+                border: "none",
+                background: "transparent",
                 display: "flex",
                 alignItems: "center",
                 justifyContent: "center",
                 cursor: "pointer",
-                color: COLORS.gray700,
-                boxShadow: "0 1px 2px rgba(0,0,0,0.03)",
-                transition: "all 0.15s ease"
+                color: COLORS.gray600
               }}
             >
-              <ChevronLeft size={18} />
+              <ChevronLeft size={16} />
             </button>
-
-            {/* Month Title */}
-            <h1
+            <span
               style={{
-                margin: 0,
-                fontSize: 26,
+                padding: "0 8px",
+                fontSize: 16,
                 fontWeight: 800,
                 color: COLORS.gray900,
-                letterSpacing: -0.5
+                letterSpacing: -0.3,
+                minWidth: 138,
+                textAlign: "center"
               }}
             >
               {periodeLabel}
-            </h1>
-
-            {/* Next Month */}
+            </span>
             <button
               onClick={handleNextMonth}
               title="Bulan berikutnya"
               style={{
-                width: 34,
-                height: 34,
-                borderRadius: 8,
-                border: `1px solid ${COLORS.gray200}`,
-                background: COLORS.white,
+                width: 30,
+                height: 30,
+                borderRadius: 7,
+                border: "none",
+                background: "transparent",
                 display: "flex",
                 alignItems: "center",
                 justifyContent: "center",
                 cursor: "pointer",
-                color: COLORS.gray700,
-                boxShadow: "0 1px 2px rgba(0,0,0,0.03)",
-                transition: "all 0.15s ease"
+                color: COLORS.gray600
               }}
             >
-              <ChevronRight size={18} />
+              <ChevronRight size={16} />
             </button>
-
-            {/* Rekonsiliasi / Final Badge */}
-            <div
-              style={{
-                display: "inline-flex",
-                alignItems: "center",
-                gap: 5,
-                padding: "4px 12px",
-                borderRadius: 9999,
-                fontSize: 12,
-                fontWeight: 600,
-                background: statusPeriode === "Telah Difinalisasi" ? "#ECFDF5" : "#FEF3C7",
-                color: statusPeriode === "Telah Difinalisasi" ? "#047857" : "#B45309",
-                border: `1px solid ${statusPeriode === "Telah Difinalisasi" ? "#A7F3D0" : "#FDE68A"}`
-              }}
-            >
-              {statusPeriode === "Telah Difinalisasi" ? <CheckCircle2 size={13} /> : null}
-              {statusPeriode}
-            </div>
           </div>
 
-          {/* Right: Tab Mode Switcher & Export Buttons */}
-          <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
-            {/* View Mode Toggle: Rekapitulasi vs Simulasi */}
-            <div
-              style={{
-                background: "#E2E8F0",
-                padding: 3,
-                borderRadius: 8,
-                display: "inline-flex",
-                gap: 2
-              }}
-            >
+          <span
+            style={{
+              display: "inline-flex",
+              alignItems: "center",
+              gap: 5,
+              padding: "4px 10px",
+              borderRadius: 9999,
+              fontSize: 11.5,
+              fontWeight: 600,
+              background: statusPeriode === "Telah Difinalisasi" ? "#ECFDF5" : "#FEF3C7",
+              color: statusPeriode === "Telah Difinalisasi" ? "#047857" : "#B45309",
+              border: `1px solid ${statusPeriode === "Telah Difinalisasi" ? "#A7F3D0" : "#FDE68A"}`
+            }}
+          >
+            {statusPeriode === "Telah Difinalisasi" ? <CheckCircle2 size={12} /> : null}
+            {statusPeriode}
+          </span>
+        </div>
+
+        {/* Right: Program Segmented Control & Primary Actions */}
+        <div style={{ display: "flex", alignItems: "center", gap: 10, flexWrap: "wrap" }}>
+          <div
+            style={{
+              display: "inline-flex",
+              background: "#F1F5F9",
+              padding: 3,
+              borderRadius: 10,
+              border: "1px solid #E2E8F0",
+              gap: 2
+            }}
+          >
+            {[
+              { id: "tht_pensiun", label: "THT / Pensiun", color: "#1D4ED8" },
+              { id: "jkk", label: "JKK", color: "#047857" },
+              { id: "jkm", label: "JKM", color: "#0F766E" }
+            ].map((prog) => {
+              const isSelected = activeSubMenu === prog.id;
+              return (
+                <button
+                  key={prog.id}
+                  type="button"
+                  onClick={() => setActiveSubMenu(prog.id)}
+                  style={{
+                    padding: "6px 14px",
+                    borderRadius: 7,
+                    border: "none",
+                    fontSize: 12.5,
+                    fontWeight: isSelected ? 700 : 600,
+                    background: isSelected ? COLORS.white : "transparent",
+                    color: isSelected ? prog.color : COLORS.gray600,
+                    boxShadow: isSelected ? "0 1px 3px rgba(0,0,0,0.08)" : "none",
+                    cursor: "pointer",
+                    transition: "all 0.15s ease",
+                    whiteSpace: "nowrap"
+                  }}
+                >
+                  {prog.label}
+                </button>
+              );
+            })}
+          </div>
+
+          {activeSubMenu === "tht_pensiun" && tabTHT === "kalkulator_rekap" ? (
+            <>
+              <div
+                style={{
+                  background: "#F1F5F9",
+                  padding: 3,
+                  borderRadius: 8,
+                  display: "inline-flex",
+                  gap: 2,
+                  border: "1px solid #E2E8F0"
+                }}
+              >
+                <button
+                  type="button"
+                  onClick={() => setActiveTab("rekap")}
+                  style={{
+                    padding: "5px 12px",
+                    borderRadius: 6,
+                    border: "none",
+                    fontSize: 12,
+                    fontWeight: activeTab === "rekap" ? 700 : 500,
+                    background: activeTab === "rekap" ? COLORS.white : "transparent",
+                    color: activeTab === "rekap" ? COLORS.gray900 : COLORS.gray600,
+                    boxShadow: activeTab === "rekap" ? "0 1px 2px rgba(0,0,0,0.08)" : "none",
+                    cursor: "pointer"
+                  }}
+                >
+                  Rekapitulasi
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setActiveTab("simulasi")}
+                  style={{
+                    padding: "5px 12px",
+                    borderRadius: 6,
+                    border: "none",
+                    fontSize: 12,
+                    fontWeight: activeTab === "simulasi" ? 700 : 500,
+                    background: activeTab === "simulasi" ? COLORS.white : "transparent",
+                    color: activeTab === "simulasi" ? COLORS.gray900 : COLORS.gray600,
+                    boxShadow: activeTab === "simulasi" ? "0 1px 2px rgba(0,0,0,0.08)" : "none",
+                    cursor: "pointer"
+                  }}
+                >
+                  Simulasi
+                </button>
+              </div>
+
               <button
-                type="button"
-                onClick={() => setActiveTab("rekap")}
+                onClick={() => (activeTab === "rekap" ? handleExport("excel") : handleExportSimulasi())}
                 style={{
                   display: "inline-flex",
                   alignItems: "center",
                   gap: 6,
-                  padding: "6px 14px",
-                  borderRadius: 6,
-                  border: "none",
-                  fontSize: 12.5,
-                  fontWeight: activeTab === "rekap" ? 700 : 500,
-                  background: activeTab === "rekap" ? COLORS.white : "transparent",
-                  color: activeTab === "rekap" ? COLORS.gray900 : COLORS.gray600,
-                  boxShadow: activeTab === "rekap" ? "0 1px 3px rgba(0,0,0,0.1)" : "none",
-                  cursor: "pointer",
-                  transition: "all 0.15s ease"
+                  padding: "7px 12px",
+                  background: COLORS.white,
+                  border: `1px solid ${COLORS.gray300}`,
+                  borderRadius: 8,
+                  color: COLORS.gray700,
+                  fontSize: 12,
+                  fontWeight: 600,
+                  cursor: "pointer"
                 }}
               >
-                <Layers size={14} color={activeTab === "rekap" ? "#2563EB" : COLORS.gray500} />
-                Rekapitulasi Iuran
+                <FileSpreadsheet size={14} color="#059669" />
+                Ekspor
               </button>
 
-              <button
-                type="button"
-                onClick={() => setActiveTab("simulasi")}
-                style={{
-                  display: "inline-flex",
-                  alignItems: "center",
-                  gap: 6,
-                  padding: "6px 14px",
-                  borderRadius: 6,
-                  border: "none",
-                  fontSize: 12.5,
-                  fontWeight: activeTab === "simulasi" ? 700 : 500,
-                  background: activeTab === "simulasi" ? COLORS.white : "transparent",
-                  color: activeTab === "simulasi" ? COLORS.gray900 : COLORS.gray600,
-                  boxShadow: activeTab === "simulasi" ? "0 1px 3px rgba(0,0,0,0.1)" : "none",
-                  cursor: "pointer",
-                  transition: "all 0.15s ease"
-                }}
-              >
-                <Calculator size={14} color={activeTab === "simulasi" ? "#059669" : COLORS.gray500} />
-                Simulasi Hitung (Polri &amp; TNI)
-              </button>
-            </div>
-
-            {/* Ekspor Excel */}
+              {activeTab === "rekap" && (
+                <button
+                  onClick={() => setShowFinalizeModal(true)}
+                  style={{
+                    display: "inline-flex",
+                    alignItems: "center",
+                    gap: 6,
+                    padding: "7px 14px",
+                    background: statusPeriode === "Telah Difinalisasi" ? "#047857" : "#1E293B",
+                    border: "none",
+                    borderRadius: 8,
+                    color: COLORS.white,
+                    fontSize: 12,
+                    fontWeight: 600,
+                    cursor: "pointer"
+                  }}
+                >
+                  <Lock size={13} />
+                  {statusPeriode === "Telah Difinalisasi" ? "Terkunci" : "Finalisasi"}
+                </button>
+              )}
+            </>
+          ) : (
             <button
-              onClick={() => (activeTab === "rekap" ? handleExport("excel") : handleExportSimulasi())}
+              onClick={() => {
+                alert(`Mengekspor data komparasi ${activeSubMenu.toUpperCase()} periode ${periodeLabel} ke Excel...`);
+              }}
               style={{
                 display: "inline-flex",
                 alignItems: "center",
                 gap: 6,
-                padding: "8px 14px",
+                padding: "7px 12px",
                 background: COLORS.white,
                 border: `1px solid ${COLORS.gray300}`,
                 borderRadius: 8,
                 color: COLORS.gray700,
-                fontSize: 12.5,
+                fontSize: 12,
                 fontWeight: 600,
-                cursor: "pointer",
-                boxShadow: "0 1px 2px rgba(0,0,0,0.03)",
-                transition: "all 0.15s ease"
+                cursor: "pointer"
               }}
             >
-              <FileSpreadsheet size={15} color="#059669" />
-              Ekspor Excel
+              <FileSpreadsheet size={14} color="#059669" />
+              Ekspor (.xlsx)
             </button>
-
-            {/* Finalisasi periode (hanya di rekap) */}
-            {activeTab === "rekap" && (
-              <button
-                onClick={() => setShowFinalizeModal(true)}
-                style={{
-                  display: "inline-flex",
-                  alignItems: "center",
-                  gap: 6,
-                  padding: "8px 16px",
-                  background: statusPeriode === "Telah Difinalisasi" ? "#047857" : "#1E293B",
-                  border: "none",
-                  borderRadius: 8,
-                  color: COLORS.white,
-                  fontSize: 12.5,
-                  fontWeight: 600,
-                  cursor: "pointer",
-                  boxShadow: "0 2px 4px rgba(15, 23, 42, 0.15)",
-                  transition: "all 0.15s ease"
-                }}
-              >
-                <Lock size={14} />
-                {statusPeriode === "Telah Difinalisasi" ? "Periode Terkunci" : "Finalisasi"}
-              </button>
-            )}
-          </div>
+          )}
         </div>
       </div>
 
       {/* =========================================================================
-          VIEW TAB 1: REKAPITULASI IURAN (TABEL LENGKAP DENGAN RINCIAN POLRI)
+          CLEAN UNDERLINE TAB NAVIGATION
          ========================================================================= */}
-      {activeTab === "rekap" && (
+      <div
+        style={{
+          display: "flex",
+          justifyContent: "space-between",
+          alignItems: "center",
+          borderBottom: `1px solid ${COLORS.gray200}`,
+          gap: 12,
+          flexWrap: "wrap"
+        }}
+      >
+        <div
+          style={{
+            display: "flex",
+            alignItems: "center",
+            gap: 4,
+            overflowX: "auto",
+            scrollbarWidth: "none"
+          }}
+        >
+          {(activeSubMenu === "tht_pensiun"
+            ? [
+                { id: "skp_penerimaan", label: "SKP vs Penerimaan" },
+                { id: "skp_kepesertaan", label: "SKP vs Kepesertaan" },
+                { id: "kepesertaan_bnba", label: "Kepesertaan vs BNBA" },
+                { id: "kalkulator_rekap", label: "Kalkulator & Rekap" }
+              ]
+            : [
+                { id: "tagihan_penerimaan", label: "Dana Ditagih vs Penerimaan" },
+                { id: "kepesertaan_bnba", label: "Kepesertaan vs BNBA" }
+              ]
+          ).map((tab) => {
+            const isActive =
+              activeSubMenu === "tht_pensiun"
+                ? tabTHT === tab.id
+                : activeSubMenu === "jkk"
+                ? tabJKK === tab.id
+                : tabJKM === tab.id;
+            const handleSelect = () => {
+              if (activeSubMenu === "tht_pensiun") setTabTHT(tab.id);
+              else if (activeSubMenu === "jkk") setTabJKK(tab.id);
+              else setTabJKM(tab.id);
+            };
+            return (
+              <button
+                key={tab.id}
+                type="button"
+                onClick={handleSelect}
+                style={{
+                  flexShrink: 0,
+                  padding: "10px 14px",
+                  border: "none",
+                  borderBottom: isActive ? `2px solid ${activeSubMenuMeta.accent}` : "2px solid transparent",
+                  marginBottom: -1,
+                  background: "transparent",
+                  color: isActive ? activeSubMenuMeta.accent : COLORS.gray500,
+                  fontWeight: isActive ? 700 : 500,
+                  fontSize: 13,
+                  cursor: "pointer",
+                  whiteSpace: "nowrap",
+                  transition: "color 0.15s ease"
+                }}
+              >
+                {tab.label}
+              </button>
+            );
+          })}
+        </div>
+
+        <span style={{ fontSize: 11.5, color: COLORS.gray500, paddingBottom: 6, whiteSpace: "nowrap" }}>
+          {activeSubMenuMeta.hint}
+        </span>
+      </div>
+
+      {/* =========================================================================
+          CONTENT RENDERING BASED ON ACTIVE SUB-MENU & TAB
+         ========================================================================= */}
+      {/* 1. SUB-MENU THT / PENSIUN */}
+      {activeSubMenu === "tht_pensiun" && (
+        <>
+          {tabTHT === "skp_penerimaan" && (
+            <RekonKasPenerimaan
+              allowedPrograms={["THT", "PENSIUN"]}
+              hideBanner={true}
+              noSuratHeader="No. SKP-PFK Kemenkeu"
+              kolomNilaiSistemHeader="Ketetapan SKP (Rp)"
+              onOpenPreview={setPreview}
+            />
+          )}
+
+          {tabTHT === "skp_kepesertaan" && (
+            <RekonThtSKP
+              onOpenBARPreview={(doc) => setPreview(doc)}
+              onOpenSatkerModal={(data) => setSatkerModalData(data)}
+            />
+          )}
+
+          {tabTHT === "kepesertaan_bnba" && (
+            <RekonKepesertaanBNBA programMode="THT_PENSIUN" />
+          )}
+
+          {tabTHT === "kalkulator_rekap" && (
+            <>
+              {/* =========================================================================
+                  VIEW TAB 1: REKAPITULASI IURAN (TABEL LENGKAP DENGAN RINCIAN POLRI)
+                 ========================================================================= */}
+              {activeTab === "rekap" && (
         <>
           {/* GROUPING TOGGLE ROW ("Kelompokkan per") */}
           <div
@@ -1956,16 +2141,20 @@ PROYEKSI 1 TAHUN: ${fmtRupiah(simResult.tahunan)}`;
                   {/* Row 2: Sub-columns */}
                   <tr style={{ background: COLORS.white, color: COLORS.gray600, fontSize: 12, fontWeight: 600 }}>
                     <th style={{ padding: "8px 14px 14px", textAlign: "right", borderBottom: `1px solid ${COLORS.gray200}`, width: "13%" }}>
-                      THT 3,25%
+                      <div>THT 3,25%</div>
+                      <div style={{ fontSize: 10, fontWeight: 500, color: "#2563EB" }}>× Penghasilan (GP+Tunj)</div>
                     </th>
                     <th style={{ padding: "8px 14px 14px", textAlign: "right", borderBottom: `1px solid ${COLORS.gray200}`, width: "13%" }}>
-                      Pensiun 4,75%
+                      <div>Pensiun 4,75%</div>
+                      <div style={{ fontSize: 10, fontWeight: 500, color: "#2563EB" }}>× Penghasilan (GP+Tunj)</div>
                     </th>
                     <th style={{ padding: "8px 14px 14px", textAlign: "right", borderBottom: `1px solid ${COLORS.gray200}`, width: "12%" }}>
-                      JKK 0,62%
+                      <div>JKK 0,62%</div>
+                      <div style={{ fontSize: 10, fontWeight: 500, color: "#EA580C" }}>× Gaji Pokok</div>
                     </th>
                     <th style={{ padding: "8px 14px 14px", textAlign: "right", borderBottom: `1px solid ${COLORS.gray200}`, width: "12%" }}>
-                      JKM 0,81%
+                      <div>JKM 0,81%</div>
+                      <div style={{ fontSize: 10, fontWeight: 500, color: "#EA580C" }}>× Gaji Pokok</div>
                     </th>
                   </tr>
                 </thead>
@@ -2819,7 +3008,7 @@ PROYEKSI 1 TAHUN: ${fmtRupiah(simResult.tahunan)}`;
                   <tr style={{ background: "#F1F5F9", color: COLORS.gray700 }}>
                     <th style={{ padding: "10px 12px", textAlign: "left", borderRadius: "6px 0 0 6px" }}>Pangkat / Golongan</th>
                     <th style={{ padding: "10px 12px", textAlign: "right" }}>Peserta</th>
-                    <th style={{ padding: "10px 12px", textAlign: "right" }}>Gaji Pokok &amp; Tunj.</th>
+                    <th style={{ padding: "10px 12px", textAlign: "right" }}>Penghasilan (GP+Tunj)</th>
                     <th style={{ padding: "10px 12px", textAlign: "right" }}>THT (3,25%)</th>
                     <th style={{ padding: "10px 12px", textAlign: "right" }}>Pensiun (4,75%)</th>
                     <th style={{ padding: "10px 12px", textAlign: "right" }}>JKK (0,62%)</th>
@@ -3034,6 +3223,48 @@ PROYEKSI 1 TAHUN: ${fmtRupiah(simResult.tahunan)}`;
             </div>
           </div>
         </div>
+      )}
+            </>
+          )}
+        </>
+      )}
+
+      {/* 2. SUB-MENU JKK */}
+      {activeSubMenu === "jkk" && (
+        <>
+          {tabJKK === "tagihan_penerimaan" && (
+            <RekonKasPenerimaan
+              allowedPrograms={["JKK"]}
+              hideBanner={true}
+              noSuratHeader="No. Surat Tagihan ASABRI"
+              kolomNilaiSistemHeader="Dana Ditagih (Rp)"
+              onOpenPreview={setPreview}
+            />
+          )}
+
+          {tabJKK === "kepesertaan_bnba" && (
+            <RekonKepesertaanBNBA programMode="JKK" />
+          )}
+        </>
+      )}
+
+      {/* 3. SUB-MENU JKM */}
+      {activeSubMenu === "jkm" && (
+        <>
+          {tabJKM === "tagihan_penerimaan" && (
+            <RekonKasPenerimaan
+              allowedPrograms={["JKM"]}
+              hideBanner={true}
+              noSuratHeader="No. Surat Tagihan ASABRI"
+              kolomNilaiSistemHeader="Dana Ditagih (Rp)"
+              onOpenPreview={setPreview}
+            />
+          )}
+
+          {tabJKM === "kepesertaan_bnba" && (
+            <RekonKepesertaanBNBA programMode="JKM" />
+          )}
+        </>
       )}
     </div>
   );

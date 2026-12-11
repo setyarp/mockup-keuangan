@@ -34,8 +34,11 @@ const PAGES = {
   upload_cms: { title: "Upload CMS Mitra Bayar — Standarisasi & Rekonsiliasi Rekening Koran", component: RekonRekeningKoran },
   standarisasi_cms: { title: "Upload CMS Mitra Bayar — Standarisasi & Rekonsiliasi Rekening Koran", component: RekonRekeningKoran },
   rekonrk: { title: "Upload CMS Mitra Bayar — Standarisasi & Rekonsiliasi Rekening Koran", component: RekonRekeningKoran },
-  kalkulator: { title: "Perhitungan Iuran Peserta", hideDefaultHeader: true, component: KalkulatorIuran },
-  rekonsiliasi: { title: "Rekonsiliasi Penerimaan Dana", component: RekonsIuran },
+  kalkulator: { title: "Perhitungan Iuran — THT & Pensiun", hideDefaultHeader: true, component: () => <KalkulatorIuran defaultSubMenu="tht_pensiun" /> },
+  kalkulator_tht: { title: "Perhitungan Iuran — THT & Pensiun", hideDefaultHeader: true, component: () => <KalkulatorIuran defaultSubMenu="tht_pensiun" /> },
+  kalkulator_jkk: { title: "Perhitungan Iuran — JKK", hideDefaultHeader: true, component: () => <KalkulatorIuran defaultSubMenu="jkk" /> },
+  kalkulator_jkm: { title: "Perhitungan Iuran — JKM", hideDefaultHeader: true, component: () => <KalkulatorIuran defaultSubMenu="jkm" /> },
+  rekonsiliasi: { title: "Penerimaan Data Kepesertaan", hideDefaultHeader: true, component: RekonsIuran },
   tagihan: { title: "Penagihan Iuran Ke Kemenkeu", component: GeneratorTagihan },
   listsp: { title: "Daftar Surat Perintah (List SP) Pembayaran Manfaat", component: () => <ListSP defaultTab="listsp" /> },
   jkk_perawatan: { title: "Surat Perintah Pembayaran — JKK Perawatan RS Provider", component: () => <ListSP defaultTab="jkk" /> },
@@ -48,6 +51,8 @@ const PAGES = {
   imbaljasa: { title: "Tagihan Imbal Jasa Mitra Bayar", component: TagihanImbalJasa },
   imbaljasa_flagging: { title: "Tagihan Imbal Jasa — Flagging Kredit", component: () => <TagihanImbalJasa defaultTab="flagging" /> },
   imbaljasa_auth: { title: "Tagihan Imbal Jasa — Authentikasi Digital", component: () => <TagihanImbalJasa defaultTab="auth" /> },
+  imbaljasa_auth_rekap: { title: "Imbal Jasa Auth Digital — Rekap Pembayaran Pensiun", component: () => <TagihanImbalJasa defaultTab="auth" defaultAuthSubTab="penyaluran" /> },
+  imbaljasa_auth_tagihan: { title: "Imbal Jasa Auth Digital — Tagihan Imbal Jasa", component: () => <TagihanImbalJasa defaultTab="auth" defaultAuthSubTab="rekap_tagihan" /> },
   tlpolis: { title: "Portofolio Polis & Premi Taspen Life", component: TaspenPolis },
   tlimbaljasa: { title: "Tagihan Imbal Jasa Taspen Life", component: TaspenImbalJasa },
   konfigurasi_manfaat: { title: "Parameter Suku Bunga", component: KonfigurasiManfaat },
@@ -62,7 +67,7 @@ const PAGES = {
 export default function App() {
   const [activePage, setActivePage] = useState("dipa");
   const [sidebarOpen, setSidebarOpen] = useState(true);
-  const [expandedMenus, setExpandedMenus] = useState(["Administrasi Iuran Peserta", "Perintah Pembayaran", "Penyaluran & CMS Mitra", "Administrasi DAPEM", "PELAPORAN"]);
+  const [expandedMenus, setExpandedMenus] = useState(["Administrasi Iuran Peserta", "Perhitungan Iuran", "Perintah Pembayaran", "Penyaluran & CMS Mitra", "Administrasi DAPEM", "PELAPORAN"]);
   
   // Shared state untuk simulasi Upload Rekening Koran (Default Kosong)
   const [cmsDataList, setCmsDataList] = useState([]);
@@ -207,6 +212,7 @@ export default function App() {
             setUploadedFiles={setUploadedFiles}
             onNavigateToPenyaluran={() => setActivePage("penyaluran_harian")}
             onNavigateToUploadCMS={() => setActivePage("upload_cms")}
+            onNavigateToKalkulator={(sub) => setActivePage(sub ? (sub.startsWith("kalkulator") ? sub : `kalkulator_${sub}`) : "kalkulator")}
             setActivePage={setActivePage}
           />
         </div>
