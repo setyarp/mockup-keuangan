@@ -140,8 +140,11 @@ export const MENU = [
         icon: "receipt",
         label: "Administrasi Perpajakan",
         children: [
-          { id: "pajak", label: "PPh 21 & Bukti Potong" },
-          { id: "validasi_nik", label: "Validasi NIK & Tindak Lanjut" },
+          { id: "pajak_rekap", label: "Rekap Penghasilan & Pajak PPh 21" },
+          { id: "pajak_validasi_nik", label: "Validasi NIK & Tindak Lanjut" },
+          { id: "pajak_spt", label: "SPT Tahunan PPh 21" },
+          { id: "pajak_audit", label: "Perbandingan PPh 21" },
+          { id: "pajak_bukpot", label: "Bukti Potong 1721-A2 & Coretax" },
           { id: "ukp", label: "Rekap Data UKP Pensiun" },
         ],
       },

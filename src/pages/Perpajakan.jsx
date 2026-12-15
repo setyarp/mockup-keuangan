@@ -35,10 +35,12 @@ import {
   ModalNotaDinas,
   ModalRiwayatTiket,
   ModalDetailMonitoringNIK,
-  TabValidasiNIK
+  TabValidasiNIK,
+  RekapPenghasilanPajakTerpadu,
+  RekapSPTTahunan,
 } from "../components/perpajakan";
 
-export const Perpajakan = ({ defaultTab = "ter_jan_nov" }) => {
+export const Perpajakan = ({ defaultTab = "ter_jan_nov", hideTabBar = false }) => {
   const [tab, setTab] = useState(defaultTab === "tindak_lanjut_nik" ? "validasi_nik" : defaultTab);
   const [pesertaList, setPesertaList] = useState(INITIAL_PESERTA_PAJAK);
   const [modalUpdateNIK, setModalUpdateNIK] = useState(null);
@@ -68,6 +70,18 @@ export const Perpajakan = ({ defaultTab = "ter_jan_nov" }) => {
     n < 0
       ? `-Rp ${Math.abs(Math.round(n)).toLocaleString("id-ID")}`
       : `Rp ${Math.round(n || 0).toLocaleString("id-ID")}`;
+
+  const getKodeJiwa4Digit = (p) => {
+    if (p.kodeJiwa4Digit) return p.kodeJiwa4Digit;
+    const status = p.kodeJiwa || "TK/0";
+    const isWarakawuri = /janda|duda|warakawuri|ny\./i.test(`${p.nama} ${p.dapem} ${p.jabatan}`);
+    const isAnakYatim = /anak/i.test(p.alasanBerhenti || "");
+    if (isAnakYatim) return "0001";
+    if (status === "TK/0" && isWarakawuri) return "0100";
+    const [kawin, anakStr] = status.split("/");
+    const anak = Number(anakStr || 0);
+    return `1${kawin === "K" ? "1" : "0"}${String(anak).padStart(2, "0")}`;
+  };
 
   const TAHUN_OPTIONS = ["2026", "2025", "2024"];
   const BULAN_OPTIONS = [
@@ -569,7 +583,7 @@ export const Perpajakan = ({ defaultTab = "ter_jan_nov" }) => {
       pphP17Bulanan,
       selisihBulanan: pphTERBulanan - pphP17Bulanan,
       selisihPersen: pphP17Bulanan > 0 ? (((pphTERBulanan - pphP17Bulanan) / pphP17Bulanan) * 100).toFixed(1) : "0",
-      masaPerolehanStr: p.isBerhenti ? `01 - 0${bulanDiterima}` : "01 - 12",
+      masaPerolehanStr: p.isBerhenti ? `01 - ${String(bulanDiterima).padStart(2, "0")}` : "01 - 12",
       keteranganPelunasan: p.isBerhenti
         ? (isLebihBayarTahunan ? `Lebih Bayar Dikembalikan (Masa ${p.bulanBerhentiNama})` : `Lunas Masa ${p.bulanBerhentiNama} (Dapem Terakhir)`)
         : (isLebihBayarTahunan ? "Lebih Bayar Dikembalikan (Masa Des)" : "Lunas Masa Desember")
@@ -684,9 +698,9 @@ export const Perpajakan = ({ defaultTab = "ter_jan_nov" }) => {
   const tabsConfig = [
     {
       id: "ter_jan_nov",
-      label: "Rekap PPh 21 Bulanan (TER & P17)",
+      label: "Rekap Penghasilan & Pajak PPh 21",
       icon: <Calculator size={15} />,
-      badge: labelPeriodeShort
+      badge: "Adaptif TER / Psl 17"
     },
     {
       id: "validasi_nik",
@@ -706,7 +720,7 @@ export const Perpajakan = ({ defaultTab = "ter_jan_nov" }) => {
     },
     {
       id: "komparasi_audit",
-      label: "Audit TER vs Pasal 17",
+      label: "Perbandingan PPh 21",
       icon: <Scale size={15} />,
     },
     {
@@ -990,60 +1004,63 @@ export const Perpajakan = ({ defaultTab = "ter_jan_nov" }) => {
       });
     } else if (targetTab === "komparasi_audit") {
       setPreview({
-        title: `Laporan Audit Komparatif: PPh 21 Metode TER vs PPh Pasal 17 — ${filterBulanKomparasi}`,
-        subtitle: `Alat Uji Petik Verifikasi dan Audit Kepatuhan Perpajakan PT ASABRI (${filteredDataKomparasi.length} Peserta Terpilih)`,
+        title: `Perbandingan PPh 21 Metode TER vs Pasal 17 — ${filterBulanKomparasi} ${filterTahunTER}`,
+        subtitle: `Gabungan Tabel 25 & BRD (${filteredDataKomparasi.length} Peserta Terpilih)`,
         type: "table",
-        fileName: `Audit_Komparasi_TER_vs_Pasal17_${filterBulanKomparasi.replace(/\s+/g, "_")}_2026.xlsx`,
+        fileName: `Audit_TER_vs_Pasal17_${filterBulanKomparasi.replace(/\s+/g, "_")}_${filterTahunTER}.xlsx`,
         content: {
           columns: [
             "No",
-            "NIK",
             "NRP",
-            "NOPENS",
-            "Peserta Pensiun",
-            "Satker",
+            "NoPens",
+            "Nama sesuai KEP Pensiun",
+            "NIK",
+            "Nama sesuai Dukcapil",
+            "Kode Jiwa",
             "Masa Pajak",
             "Penghasilan Bruto",
-            "PPh 21 Metode Baru (TER / Penyesuaian)",
-            "PPh 21 Metode Lama (Pasal 17 Rata2)",
-            "Selisih (Baru - Lama)",
-            "% Selisih",
-            "Status Evaluasi Audit",
+            "PPh 21 Metode TER",
+            "PPh 21 Metode Pasal 17",
+            "Selisih (TER - P17)",
+            "Persentase Selisih",
+            "Keterangan",
           ],
           alignments: [
             "center",
             "center",
             "center",
-            "center",
-            "left",
             "left",
             "center",
+            "left",
+            "center",
+            "center",
             "right",
             "right",
             "right",
             "right",
             "center",
-            "center",
+            "left",
           ],
           rows: filteredDataKomparasi.map((d, i) => [
             i + 1,
-            d.nik,
             d.nrp,
             d.nopens,
             d.nama,
-            d.satker,
+            d.nik,
+            d.namaDukcapil || d.nama,
+            getKodeJiwa4Digit(d),
             d.masaPajakLabel,
             fmt(d.brutoEvaluasi),
             fmt(d.pphBaruEvaluasi),
             fmt(d.pphLamaEvaluasi),
             (d.selisihEvaluasi > 0 ? "+" : "") + fmt(d.selisihEvaluasi),
             d.selisihPersenStr,
-            d.statusEvaluasi,
+            d.keteranganEvaluasi || d.statusEvaluasi,
           ]),
           totalRow: [
             {
-              colSpan: 7,
-              text: `TOTAL EVALUASI AUDIT (${filteredDataKomparasi.length} PESERTA)`,
+              colSpan: 8,
+              text: `TOTAL (${filteredDataKomparasi.length} PESERTA)`,
               align: "left",
             },
             {
@@ -1066,7 +1083,7 @@ export const Perpajakan = ({ defaultTab = "ter_jan_nov" }) => {
               color: totalSelisihKomparasi === 0 ? "#059669" : totalSelisihKomparasi > 0 ? "#DC2626" : "#059669",
             },
             { text: "—", align: "center" },
-            { text: isKomparasiTahunan ? "100% Imbang (Audit Sesuai)" : "Tervalidasi", align: "center", color: "#059669" },
+            { text: isKomparasiTahunan ? "100% Imbang" : "Audit Terverifikasi", align: "left", color: "#059669" },
           ],
           totalRows: filteredDataKomparasi.length,
         },
@@ -1891,17 +1908,18 @@ export const Perpajakan = ({ defaultTab = "ter_jan_nov" }) => {
       )}
 
       {/* ENTERPRISE TAB BAR WITH INTEGRATED CTA */}
-      <div
-        style={{
-          display: "flex",
-          justifyContent: "space-between",
-          alignItems: "center",
-          borderBottom: `2px solid #CBD5E1`,
-          marginBottom: 16,
-          gap: 16,
-          flexWrap: "wrap",
-        }}
-      >
+      {!hideTabBar && (
+        <div
+          style={{
+            display: "flex",
+            justifyContent: "space-between",
+            alignItems: "center",
+            borderBottom: `2px solid #CBD5E1`,
+            marginBottom: 16,
+            gap: 16,
+            flexWrap: "wrap",
+          }}
+        >
         <div style={{ display: "flex", gap: 4, marginBottom: -2, flexWrap: "wrap" }}>
           {tabsConfig.map((t) => {
             const isActive = tab === t.id;
@@ -1957,10 +1975,11 @@ export const Perpajakan = ({ defaultTab = "ter_jan_nov" }) => {
             );
           })}
         </div>
-      </div>
+        </div>
+      )}
 
       {/* FILTER CONTROLS TOOLBAR (FOR TABS 2 TO 5) */}
-      {tab !== "ter_jan_nov" && tab !== "validasi_nik" && tab !== "tindak_lanjut_nik" && (
+      {tab !== "ter_jan_nov" && tab !== "spt_tahunan" && tab !== "komparasi_audit" && tab !== "validasi_nik" && tab !== "tindak_lanjut_nik" && (
         <div
           style={{
             background: "#FFFFFF",
@@ -2027,565 +2046,14 @@ export const Perpajakan = ({ defaultTab = "ter_jan_nov" }) => {
       {/* TAB 1: REKAP PERHITUNGAN PPH 21 BULANAN / PERIODE (BRD 4.5.21 & PJK 01) */}
       {/* ========================================================================= */}
       {tab === "ter_jan_nov" && (
-        <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
-          {/* 1. TOP METRIC CARDS (Di Atas Filter) */}
-          <div
-            style={{
-              display: "grid",
-              gridTemplateColumns: "repeat(auto-fit, minmax(190px, 1fr))",
-              gap: 10,
-            }}
-          >
-            {/* Card 1: Total Peserta */}
-            <div
-              style={{
-                background: "#FFFFFF",
-                borderRadius: 8,
-                padding: "10px 14px",
-                border: "1px solid #E2E8F0",
-                boxShadow: "0 1px 2px rgba(0,0,0,0.03)",
-              }}
-            >
-              <div style={{ fontSize: 11, color: "#64748B", fontWeight: 600 }}>Total Peserta</div>
-              <div style={{ fontSize: 17, fontWeight: 800, color: "#0F172A", marginTop: 2 }}>{totalPesertaBulanIni} Peserta</div>
-              <div style={{ fontSize: 10.5, color: "#94A3B8", marginTop: 2 }}>
-                {labelPeriodeLengkap}
-              </div>
-            </div>
-
-            {/* Card 2: Total Bruto */}
-            <div
-              style={{
-                background: "#FFFFFF",
-                borderRadius: 8,
-                padding: "10px 14px",
-                border: "1px solid #E2E8F0",
-                boxShadow: "0 1px 2px rgba(0,0,0,0.03)",
-              }}
-            >
-              <div style={{ fontSize: 11, color: "#64748B", fontWeight: 600 }}>Total Bruto ({labelPeriode})</div>
-              <div style={{ fontSize: 17, fontWeight: 800, color: "#0F172A", fontFamily: "monospace", marginTop: 2 }}>
-                {fmt(totalBrutoBulanIni)}
-              </div>
-              <div style={{ fontSize: 10.5, color: "#94A3B8", marginTop: 2 }}>{labelPeriodeLengkap}</div>
-            </div>
-
-            {/* Card 3: PPh 21 Dipotong */}
-            <div
-              style={{
-                background: "#FFFFFF",
-                borderRadius: 8,
-                padding: "10px 14px",
-                border: "1px solid #E2E8F0",
-                boxShadow: "0 1px 2px rgba(0,0,0,0.03)",
-              }}
-            >
-              <div style={{ fontSize: 11, color: "#64748B", fontWeight: 600 }}>PPh 21 Dipotong ({labelPeriode})</div>
-              <div style={{ fontSize: 17, fontWeight: 800, color: totalPPhDipotongBulanIni >= 0 ? "#1D4ED8" : "#059669", fontFamily: "monospace", marginTop: 2 }}>
-                {fmt(totalPPhDipotongBulanIni)}
-              </div>
-              <div style={{ fontSize: 10.5, color: "#94A3B8", marginTop: 2 }}>Total potongan {labelPeriodeLengkap}</div>
-            </div>
-
-            {/* Card 4: PPh Kumulatif */}
-            <div
-              style={{
-                background: "#FFFFFF",
-                borderRadius: 8,
-                padding: "10px 14px",
-                border: "1px solid #E2E8F0",
-                boxShadow: "0 1px 2px rgba(0,0,0,0.03)",
-              }}
-            >
-              <div style={{ fontSize: 11, color: "#64748B", fontWeight: 600 }}>PPh Kumulatif (s.d. {filterBulanSampai})</div>
-              <div style={{ fontSize: 17, fontWeight: 800, color: "#0F172A", fontFamily: "monospace", marginTop: 2 }}>
-                {fmt(totalPPhKumulatifBulanIni)}
-              </div>
-              <div style={{ fontSize: 10.5, color: "#94A3B8", marginTop: 2 }}>Jan s.d. {filterBulanSampai} {filterTahunTER}</div>
-            </div>
-
-            {/* Card 5: Posisi Lebih Bayar */}
-            <div
-              style={{
-                background: "#FFFFFF",
-                borderRadius: 8,
-                padding: "10px 14px",
-                border: "1px solid #E2E8F0",
-                boxShadow: "0 1px 2px rgba(0,0,0,0.03)",
-              }}
-            >
-              <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-                <span
-                  style={{ fontSize: 11, color: "#64748B", fontWeight: 600, display: "inline-flex", alignItems: "center", gap: 4 }}
-                  title="PMK 168/2023 Ps. 17(3): Nilai Lebih Bayar wajib dikembalikan langsung kepada peserta pada slip Dapem bulan berjalan dan mengurangi setoran kas negara."
-                >
-                  Posisi Lebih Bayar (LB)
-                  <Info size={11} color="#94A3B8" style={{ cursor: "help" }} />
-                </span>
-              </div>
-              <div style={{ fontSize: 17, fontWeight: 800, color: totalLebihBayarBulanIni > 0 ? "#059669" : "#64748B", fontFamily: "monospace", marginTop: 2 }}>
-                {totalLebihBayarBulanIni > 0 ? `- ${fmt(totalLebihBayarBulanIni)}` : "Nihil (Rp 0)"}
-              </div>
-              <div style={{ fontSize: 10.5, color: "#94A3B8", marginTop: 2 }}>
-                {totalLebihBayarBulanIni > 0
-                  ? `${jumlahPesertaLebihBayar} WP (Lebih Bayar)`
-                  : `TER: ${totalPesertaTER} • P17: ${totalPesertaP17Berhenti}`}
-              </div>
-            </div>
-          </div>
-
-          {/* 2. FILTER TOOLBAR: 2 Field Periode, 1 Field Tahun, 1 Search Bar (Label di Atas) */}
-          <div
-            style={{
-              background: "#FFFFFF",
-              borderRadius: 8,
-              padding: "14px 16px",
-              border: "1px solid #E2E8F0",
-              boxShadow: "0 1px 2px rgba(0,0,0,0.02)",
-              display: "flex",
-              gap: 14,
-              flexWrap: "wrap",
-              alignItems: "flex-end",
-              marginBottom: 16,
-            }}
-          >
-            {/* Field 1: Dari Bulan */}
-            <div style={{ flex: "0 0 160px", minWidth: 140 }}>
-              <Select
-                label="Dari Bulan"
-                value={filterBulanDari}
-                onChange={(val) => {
-                  setFilterBulanDari(val);
-                  const sIdx = BULAN_OPTIONS.indexOf(val);
-                  const eIdx = BULAN_OPTIONS.indexOf(filterBulanSampai);
-                  if (sIdx > eIdx) {
-                    setFilterBulanSampai(val);
-                  }
-                }}
-                options={BULAN_OPTIONS}
-                minW="100%"
-              />
-            </div>
-
-            {/* Field 2: Sampai Bulan */}
-            <div style={{ flex: "0 0 160px", minWidth: 140 }}>
-              <Select
-                label="Sampai Bulan"
-                value={filterBulanSampai}
-                onChange={(val) => {
-                  setFilterBulanSampai(val);
-                  const sIdx = BULAN_OPTIONS.indexOf(filterBulanDari);
-                  const eIdx = BULAN_OPTIONS.indexOf(val);
-                  if (eIdx < sIdx) {
-                    setFilterBulanDari(val);
-                  }
-                }}
-                options={BULAN_OPTIONS}
-                minW="100%"
-              />
-            </div>
-
-            {/* Field 3: Tahun */}
-            <div style={{ flex: "0 0 120px", minWidth: 100 }}>
-              <Select
-                label="Tahun"
-                value={filterTahunTER}
-                onChange={(val) => setFilterTahunTER(val)}
-                options={TAHUN_OPTIONS}
-                minW="100%"
-              />
-            </div>
-
-            {/* Field 4: Search Bar */}
-            <div style={{ flex: "1 1 260px", minWidth: 220 }}>
-              <label
-                style={{
-                  fontSize: 10,
-                  fontWeight: 800,
-                  letterSpacing: 0.6,
-                  textTransform: "uppercase",
-                  color: COLORS.gray500,
-                  display: "block",
-                  marginBottom: 6,
-                }}
-              >
-                Pencarian Peserta
-              </label>
-              <div style={{ position: "relative" }}>
-                <input
-                  type="text"
-                  placeholder="Cari nama, NIK, NRP, NOPENS..."
-                  value={searchQuery}
-                  onChange={(e) => setSearchQuery(e.target.value)}
-                  style={{
-                    width: "100%",
-                    padding: "8px 32px 8px 34px",
-                    borderRadius: 8,
-                    border: `1px solid ${COLORS.gray200}`,
-                    fontSize: 12,
-                    fontWeight: 500,
-                    color: COLORS.gray900,
-                    background: COLORS.gray50,
-                    boxSizing: "border-box",
-                    outline: "none",
-                    transition: "all 0.15s ease",
-                  }}
-                  onFocus={(e) => {
-                    e.target.style.borderColor = COLORS.blue;
-                    e.target.style.background = "#FFFFFF";
-                  }}
-                  onBlur={(e) => {
-                    e.target.style.borderColor = COLORS.gray200;
-                    e.target.style.background = COLORS.gray50;
-                  }}
-                />
-                <Search
-                  size={14}
-                  color={COLORS.gray400}
-                  style={{
-                    position: "absolute",
-                    left: 11,
-                    top: "50%",
-                    transform: "translateY(-50%)",
-                    pointerEvents: "none",
-                  }}
-                />
-                {searchQuery && (
-                  <button
-                    onClick={() => setSearchQuery("")}
-                    style={{
-                      position: "absolute",
-                      right: 8,
-                      top: "50%",
-                      transform: "translateY(-50%)",
-                      background: "transparent",
-                      border: "none",
-                      color: COLORS.gray400,
-                      cursor: "pointer",
-                      padding: 3,
-                      display: "flex",
-                      alignItems: "center",
-                    }}
-                    title="Hapus pencarian"
-                  >
-                    <X size={13} />
-                  </button>
-                )}
-              </div>
-            </div>
-          </div>
-
-          {/* 3. TABLE SECTION */}
-          <div style={{ background: "#FFFFFF", borderRadius: 8, padding: 18, border: "1px solid #E2E8F0" }}>
-            {/* Section Header */}
-            <div
-              style={{
-                display: "flex",
-                justifyContent: "space-between",
-                alignItems: "center",
-                marginBottom: 14,
-                flexWrap: "wrap",
-                gap: 8,
-              }}
-            >
-              <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
-                <h3 style={{ fontSize: 14, fontWeight: 700, color: "#0F172A", margin: 0 }}>
-                  Rekapitulasi PPh 21 — {labelPeriodeLengkap}
-                </h3>
-                <span
-                  title="PMK No. 168/2023 & BRD PJK 01: Menerapkan tarif TER untuk peserta reguler aktif dan tarif PPh Pasal 17 pada Dapem terakhir peserta berhenti. Sanksi kenaikan 20% non-NPWP telah resmi dihapuskan (tarif standar 100% normal)."
-                  style={{
-                    fontSize: 11,
-                    color: "#475569",
-                    background: "#F8FAFC",
-                    border: "1px solid #E2E8F0",
-                    padding: "2.5px 8px",
-                    borderRadius: 6,
-                    display: "inline-flex",
-                    alignItems: "center",
-                    gap: 4,
-                    cursor: "help",
-                    fontWeight: 600,
-                  }}
-                >
-                  <ShieldCheck size={13} color="#059669" />
-                  PMK 168/2023 Compliant
-                  <Info size={11} color="#94A3B8" />
-                </span>
-              </div>
-
-              <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
-                <Btn variant="primary" size="sm" onClick={() => handleExportTab("ter_jan_nov")}>
-                  <Download size={13} />
-                  <span>Ekspor Rekap Pajak (Excel)</span>
-                </Btn>
-              </div>
-            </div>
-
-            {filteredDataBulanan.length === 0 ? (
-              <NoData message="Tidak ada data peserta pensiun yang cocok dengan pencarian." />
-            ) : (
-              <div style={{ overflowX: "auto", borderRadius: 6, border: "1px solid #CBD5E1" }}>
-                <table style={{ width: "100%", borderCollapse: "collapse", fontSize: 12 }}>
-                  <thead>
-                    <tr style={{ background: "#F8FAFC", color: "#64748B" }}>
-                      <th style={{ padding: "9px 8px", textAlign: "center", width: 36, borderRight: "1px solid #E2E8F0" }}>No</th>
-                      <th style={{ padding: "9px 8px", textAlign: "center", borderRight: "1px solid #E2E8F0" }}>MAK</th>
-                      <th style={{ padding: "9px 10px", textAlign: "center", borderRight: "1px solid #E2E8F0" }}>NIK</th>
-                      <th style={{ padding: "9px 10px", textAlign: "center", borderRight: "1px solid #E2E8F0" }}>NRP</th>
-                      <th style={{ padding: "9px 10px", textAlign: "center", borderRight: "1px solid #E2E8F0" }}>NOPENS</th>
-                      <th style={{ padding: "9px 12px", textAlign: "left", borderRight: "1px solid #E2E8F0" }}>Peserta Pensiun</th>
-                      <th style={{ padding: "9px 8px", textAlign: "center", borderRight: "1px solid #E2E8F0" }}>Status PTKP</th>
-                      <th style={{ padding: "9px 10px", textAlign: "right", borderRight: "1px solid #E2E8F0" }}>Bruto ({labelPeriode})</th>
-                      <th style={{ padding: "9px 10px", textAlign: "right", borderRight: "1px solid #E2E8F0" }}>PPh Kumulatif (Jan–{filterBulanSampai})</th>
-                      <th style={{ padding: "9px 10px", textAlign: "center", borderRight: "1px solid #E2E8F0" }}>Metode Perhitungan</th>
-                      <th style={{ padding: "9px 10px", textAlign: "center", borderRight: "1px solid #E2E8F0" }}>Tarif Berlaku</th>
-                      <th style={{ padding: "9px 10px", textAlign: "right", borderRight: "1px solid #E2E8F0" }}>PPh 21 TER</th>
-                      <th style={{ padding: "9px 10px", textAlign: "right", borderRight: "1px solid #E2E8F0" }}>PPh P17 (Berhenti)</th>
-                      <th style={{ padding: "9px 12px", textAlign: "right", borderRight: "1px solid #E2E8F0" }}>PPh Dipotong ({labelPeriode})</th>
-                      <th style={{ padding: "9px 8px", textAlign: "center", borderRight: "1px solid #E2E8F0" }}>Tunjuk Silang</th>
-                      <th style={{ padding: "9px 10px", textAlign: "center" }}>Aksi</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {filteredDataBulanan.map((d, i) => (
-                      <tr
-                        key={d.id}
-                        style={{
-                          borderBottom: "1px solid #E2E8F0",
-                          background: d.isLebihBayar
-                            ? "#F0FDF4"
-                            : d.isDapemTerakhir
-                            ? "#FAF5FF"
-                            : d.isPascaBerhenti
-                            ? "#F8FAFC"
-                            : i % 2 === 1
-                            ? "#F8FAFC"
-                            : "#FFFFFF",
-                        }}
-                        onMouseEnter={(e) => (e.currentTarget.style.background = d.isLebihBayar ? "#DCFCE7" : "#F1F5F9")}
-                        onMouseLeave={(e) =>
-                          (e.currentTarget.style.background = d.isLebihBayar
-                            ? "#F0FDF4"
-                            : d.isDapemTerakhir
-                            ? "#FAF5FF"
-                            : d.isPascaBerhenti
-                            ? "#F8FAFC"
-                            : i % 2 === 1
-                            ? "#F8FAFC"
-                            : "#FFFFFF")
-                        }
-                      >
-                        <td style={{ padding: "8px 8px", textAlign: "center", color: "#64748B", borderRight: "1px solid #E2E8F0" }}>
-                          {i + 1}
-                        </td>
-                        <td style={{ padding: "8px 8px", textAlign: "center", fontFamily: "monospace", fontWeight: 700, color: "#1E293B", borderRight: "1px solid #E2E8F0" }}>
-                          {d.mak}
-                        </td>
-                        <td style={{ padding: "8px 10px", textAlign: "center", fontFamily: "monospace", color: "#334155", borderRight: "1px solid #E2E8F0", fontSize: 11.5 }}>
-                          <div style={{ fontWeight: !d.nikValid ? 700 : 400, color: !d.nikValid ? "#DC2626" : "#334155" }}>
-                            {d.nik}
-                          </div>
-                          {!d.nikValid && (
-                            <div style={{ marginTop: 2 }}>
-                              <button
-                                onClick={() => {
-                                  setTab("validasi_nik");
-                                  setSearchQuery(d.nik);
-                                }}
-                                title={`NIK Tidak Valid: ${d.diagnosaNIK || d.statusNIK}. Masuk List Tindak Lanjut Divisi Kepesertaan`}
-                                style={{
-                                  fontSize: 9.5,
-                                  fontWeight: 700,
-                                  background: "#FEF2F2",
-                                  color: "#B91C1C",
-                                  padding: "1px 6px",
-                                  borderRadius: 4,
-                                  border: "1px solid #FECACA",
-                                  cursor: "pointer",
-                                  display: "inline-flex",
-                                  alignItems: "center",
-                                  gap: 3,
-                                }}
-                              >
-                                <AlertTriangle size={9} /> TL Kepesertaan
-                              </button>
-                            </div>
-                          )}
-                        </td>
-                        <td style={{ padding: "8px 10px", textAlign: "center", fontFamily: "monospace", fontWeight: 700, color: "#0F172A", borderRight: "1px solid #E2E8F0", fontSize: 11.5 }}>
-                          {d.nrp}
-                        </td>
-                        <td style={{ padding: "8px 10px", textAlign: "center", fontFamily: "monospace", fontWeight: 700, color: COLORS.blueDark, borderRight: "1px solid #E2E8F0", fontSize: 11.5 }}>
-                          {d.nopens}
-                        </td>
-                        <td style={{ padding: "8px 12px", borderRight: "1px solid #E2E8F0", fontWeight: 700, color: "#0F172A" }}>
-                          <div>{d.nama}</div>
-                          <div style={{ fontSize: 10.5, color: "#64748B", fontWeight: 500 }}>{d.satker} ({d.unor})</div>
-                        </td>
-                        <td style={{ padding: "8px 8px", textAlign: "center", borderRight: "1px solid #E2E8F0" }}>
-                          <span style={{ fontWeight: 700, color: "#0F172A" }}>{d.kodeJiwa}</span>
-                          <div style={{ fontSize: 10, color: "#64748B" }}>{fmt(d.ptkp)}</div>
-                        </td>
-                        <td style={{ padding: "8px 10px", textAlign: "right", fontFamily: "monospace", fontWeight: 600, color: d.brutoPeriode === 0 ? "#94A3B8" : "#0F172A", borderRight: "1px solid #E2E8F0" }}>
-                          {fmt(d.brutoPeriode)}
-                        </td>
-                        <td style={{ padding: "8px 10px", textAlign: "right", fontFamily: "monospace", color: "#334155", borderRight: "1px solid #E2E8F0" }}>
-                          {fmt(d.pphKumulatifJanBulanIni)}
-                        </td>
-                        <td style={{ padding: "8px 10px", textAlign: "center", borderRight: "1px solid #E2E8F0" }}>
-                          <Badge color={d.isLebihBayar ? "green" : d.isDapemTerakhir ? "purple" : d.isPascaBerhenti ? "gray" : "blue"}>
-                            {d.metodePerhitungan}
-                          </Badge>
-                        </td>
-                        <td style={{ padding: "8px 10px", textAlign: "center", fontFamily: "monospace", fontWeight: 700, color: d.isDapemTerakhir ? "#7C3AED" : "#059669", borderRight: "1px solid #E2E8F0" }}>
-                          {d.tarifBulanIniStr}
-                        </td>
-                        <td style={{ padding: "8px 10px", textAlign: "right", fontFamily: "monospace", color: "#1D4ED8", borderRight: "1px solid #E2E8F0" }}>
-                          {d.isPascaBerhenti ? "—" : fmt(d.pphTERBulanIni)}
-                        </td>
-                        <td style={{ padding: "8px 10px", textAlign: "right", fontFamily: "monospace", fontWeight: 700, color: d.isDapemTerakhir ? "#7C3AED" : "#94A3B8", borderRight: "1px solid #E2E8F0" }}>
-                          {d.isDapemTerakhir ? fmt(d.pphP17BulanIni) : "—"}
-                        </td>
-                        <td style={{ padding: "8px 12px", textAlign: "right", fontFamily: "monospace", fontWeight: 800, borderRight: "1px solid #E2E8F0" }}>
-                          {d.isBebasPajakTunjukSilang ? (
-                            <div>
-                              <span style={{ color: "#64748B", fontWeight: 700 }}>Rp 0</span>
-                              <div style={{ marginTop: 2 }}>
-                                <span
-                                  style={{
-                                    fontSize: 9,
-                                    fontWeight: 700,
-                                    background: "#FEF3C7",
-                                    color: "#92400E",
-                                    padding: "1px 5px",
-                                    borderRadius: 4,
-                                    border: "1px solid #FDE68A",
-                                    display: "inline-block",
-                                    whiteSpace: "nowrap",
-                                  }}
-                                >
-                                  ● Bebas Pajak (TS)
-                                </span>
-                              </div>
-                            </div>
-                          ) : d.pphDipotongPeriode < 0 ? (
-                            <span style={{ color: "#059669", fontWeight: 800, fontSize: 13 }}>
-                              - {fmt(Math.abs(d.pphDipotongPeriode))}
-                            </span>
-                          ) : (
-                            <span style={{ color: d.pphDipotongPeriode > 0 ? (d.isDapemTerakhir ? "#6D28D9" : "#1D4ED8") : "#64748B" }}>
-                              {fmt(d.pphDipotongPeriode)}
-                            </span>
-                          )}
-                        </td>
-                        <td style={{ padding: "8px 8px", textAlign: "center", borderRight: "1px solid #E2E8F0" }}>
-                          {d.tunjukSilang ? (
-                            <span
-                              title={d.sumberPensiunGanda}
-                              style={{
-                                background: d.isBebasPajakTunjukSilang ? "#FEF3C7" : "#EFF6FF",
-                                color: d.isBebasPajakTunjukSilang ? "#B45309" : "#1D4ED8",
-                                border: `1px solid ${d.isBebasPajakTunjukSilang ? "#FDE68A" : "#BFDBFE"}`,
-                                padding: "2px 6px",
-                                borderRadius: 4,
-                                fontSize: 10,
-                                fontWeight: 700,
-                                display: "inline-flex",
-                                alignItems: "center",
-                                gap: 3,
-                              }}
-                            >
-                              <Link2 size={10} /> {d.isBebasPajakTunjukSilang ? "TS: Bebas Pajak" : "TS: NOPENS Utama"}
-                            </span>
-                          ) : (
-                            <span style={{ color: "#94A3B8" }}>—</span>
-                          )}
-                        </td>
-                        <td style={{ padding: "8px 10px", textAlign: "center" }}>
-                          <div style={{ display: "flex", gap: 4, justifyContent: "center" }}>
-                            <button
-                              onClick={() => setDetailKalkulasi(d)}
-                              style={{
-                                background: "#EFF6FF",
-                                border: `1px solid #BFDBFE`,
-                                color: COLORS.blue,
-                                padding: "3px 8px",
-                                borderRadius: 4,
-                                cursor: "pointer",
-                                fontSize: 11,
-                                fontWeight: 700,
-                                display: "inline-flex",
-                                alignItems: "center",
-                                gap: 4,
-                              }}
-                            >
-                              <Eye size={12} /> Rincian
-                            </button>
-                            {!d.nikValid && (
-                              <button
-                                onClick={() => setModalUpdateNIK(d)}
-                                title="Pemutakhiran NIK Hasil Tindak Lanjut"
-                                style={{
-                                  background: "#FEF2F2",
-                                  border: `1px solid #FECACA`,
-                                  color: "#B91C1C",
-                                  padding: "3px 6px",
-                                  borderRadius: 4,
-                                  cursor: "pointer",
-                                  fontSize: 11,
-                                  fontWeight: 700,
-                                  display: "inline-flex",
-                                  alignItems: "center",
-                                  gap: 3,
-                                }}
-                              >
-                                <Edit3 size={11} /> Update
-                              </button>
-                            )}
-                          </div>
-                        </td>
-                      </tr>
-                    ))}
-                    {/* Total Row */}
-                    <tr style={{ background: "#F1F5F9", fontWeight: 800 }}>
-                      <td colSpan={7} style={{ padding: "9px 12px", color: "#0F172A", borderRight: "1px solid #CBD5E1" }}>
-                        TOTAL {labelPeriode.toUpperCase()} {filterTahunTER} ({filteredDataBulanan.length} PESERTA)
-                      </td>
-                      <td style={{ padding: "9px 10px", textAlign: "right", fontFamily: "monospace", borderRight: "1px solid #CBD5E1" }}>
-                        {fmt(totalBrutoBulanIni)}
-                      </td>
-                      <td style={{ padding: "9px 10px", textAlign: "right", fontFamily: "monospace", borderRight: "1px solid #CBD5E1" }}>
-                        {fmt(totalPPhKumulatifBulanIni)}
-                      </td>
-                      <td colSpan={2} style={{ borderRight: "1px solid #CBD5E1" }} />
-                      <td style={{ padding: "9px 10px", textAlign: "right", fontFamily: "monospace", color: "#1D4ED8", borderRight: "1px solid #CBD5E1" }}>
-                        {fmt(filteredDataBulanan.reduce((a, b) => a + b.pphTERBulanIni, 0))}
-                      </td>
-                      <td style={{ padding: "9px 10px", textAlign: "right", fontFamily: "monospace", color: "#7C3AED", borderRight: "1px solid #CBD5E1" }}>
-                        {fmt(filteredDataBulanan.reduce((a, b) => a + b.pphP17BulanIni, 0))}
-                      </td>
-                      <td style={{ padding: "9px 12px", textAlign: "right", fontFamily: "monospace", borderRight: "1px solid #CBD5E1" }}>
-                        <div style={{ color: totalPPhDipotongBulanIni >= 0 ? "#1D4ED8" : "#059669", fontWeight: 900, fontSize: 13 }}>
-                          {fmt(totalPPhDipotongBulanIni)}
-                        </div>
-                        {totalLebihBayarBulanIni > 0 && (
-                          <div style={{ fontSize: 9.5, color: "#059669", fontWeight: 700, marginTop: 1 }}>
-                            (Kompensasi LB: -{fmt(totalLebihBayarBulanIni)})
-                          </div>
-                        )}
-                      </td>
-                      <td colSpan={2} />
-                    </tr>
-                  </tbody>
-                </table>
-              </div>
-            )}
-          </div>
-        </div>
+        <RekapPenghasilanPajakTerpadu
+          pesertaList={masterPesertaPajak}
+          calcPPhPasal17={calcPPhPasal17}
+          onOpenPreview={setPreview}
+          onGoToValidasiNIK={() => setTab("validasi_nik")}
+        />
       )}
 
-      {/* ========================================================================= */}
       {/* TAB 2: REKAP PPH PASAL 17 PENYESUAIAN AKHIR (BRD 4.5.22) */}
       {/* ========================================================================= */}
       {tab === "pasal17_des" && (
@@ -2752,313 +2220,260 @@ export const Perpajakan = ({ defaultTab = "ter_jan_nov" }) => {
       {/* TAB 3: REKAP PPH PASAL 17 TAHUNAN / SPT TAHUNAN (BRD 4.5.23) */}
       {/* ========================================================================= */}
       {tab === "spt_tahunan" && (
-        <div style={{ background: "#FFFFFF", borderRadius: 8, padding: 18, border: "1px solid #E2E8F0" }}>
-          <SectionTitle
-            action={
-              <Btn variant="primary" size="sm" onClick={() => handleExportTab("spt_tahunan")}>
-                <Download size={13} />
-                <span>Ekspor SPT Tahunan (Excel)</span>
-              </Btn>
-            }
-          >
-            Rekapitulasi PPh Pasal 17 Tahunan (Dasar Pengisian SPT Tahunan PPh 21 PT ASABRI ke DJP)
-          </SectionTitle>
-
-          <div style={{ overflowX: "auto", borderRadius: 6, border: "1px solid #CBD5E1" }}>
-            <table style={{ width: "100%", borderCollapse: "collapse", fontSize: 12 }}>
-              <thead>
-                <tr style={{ background: "#F8FAFC", color: "#64748B" }}>
-                  <th style={{ padding: "9px 8px", textAlign: "center", width: 36, borderRight: "1px solid #E2E8F0" }}>No</th>
-                  <th style={{ padding: "9px 8px", textAlign: "center", borderRight: "1px solid #E2E8F0" }}>MAK</th>
-                  <th style={{ padding: "9px 10px", textAlign: "center", borderRight: "1px solid #E2E8F0" }}>NIK</th>
-                  <th style={{ padding: "9px 10px", textAlign: "center", borderRight: "1px solid #E2E8F0" }}>NRP</th>
-                  <th style={{ padding: "9px 10px", textAlign: "center", borderRight: "1px solid #E2E8F0" }}>NOPENS</th>
-                  <th style={{ padding: "9px 12px", textAlign: "left", borderRight: "1px solid #E2E8F0" }}>Peserta Pensiun</th>
-                  <th style={{ padding: "9px 10px", textAlign: "center", borderRight: "1px solid #E2E8F0" }}>Kode Jiwa</th>
-                  <th style={{ padding: "9px 10px", textAlign: "center", borderRight: "1px solid #E2E8F0" }}>Masa</th>
-                  <th style={{ padding: "9px 12px", textAlign: "right", borderRight: "1px solid #E2E8F0" }}>Bruto Setahun</th>
-                  <th style={{ padding: "9px 10px", textAlign: "right", borderRight: "1px solid #E2E8F0" }}>Biaya Pensiun</th>
-                  <th style={{ padding: "9px 10px", textAlign: "right", borderRight: "1px solid #E2E8F0" }}>PKP Setahun</th>
-                  <th style={{ padding: "9px 12px", textAlign: "right", borderRight: "1px solid #E2E8F0" }}>PPh Terutang Setahun</th>
-                  <th style={{ padding: "9px 12px", textAlign: "right", borderRight: "1px solid #E2E8F0" }}>Kredit PPh TER</th>
-                  <th style={{ padding: "9px 12px", textAlign: "right", borderRight: "1px solid #E2E8F0" }}>PPh Pelunasan</th>
-                  <th style={{ padding: "9px 10px", textAlign: "center" }}>Status Pemadanan NPWP</th>
-                </tr>
-              </thead>
-              <tbody>
-                {filteredDataTahunan.map((d, i) => (
-                  <tr
-                    key={d.id}
-                    style={{ borderBottom: "1px solid #E2E8F0", background: i % 2 === 1 ? "#F8FAFC" : "#FFFFFF" }}
-                    onMouseEnter={(e) => (e.currentTarget.style.background = "#F1F5F9")}
-                    onMouseLeave={(e) => (e.currentTarget.style.background = i % 2 === 1 ? "#F8FAFC" : "#FFFFFF")}
-                  >
-                    <td style={{ padding: "8px 8px", textAlign: "center", color: "#64748B", borderRight: "1px solid #E2E8F0" }}>{i + 1}</td>
-                    <td style={{ padding: "8px 8px", textAlign: "center", fontFamily: "monospace", fontWeight: 700, borderRight: "1px solid #E2E8F0" }}>
-                      {d.mak}
-                    </td>
-                    <td style={{ padding: "8px 10px", textAlign: "center", fontFamily: "monospace", color: "#334155", borderRight: "1px solid #E2E8F0", fontSize: 11.5 }}>
-                      {d.nik}
-                    </td>
-                    <td style={{ padding: "8px 10px", textAlign: "center", fontFamily: "monospace", fontWeight: 700, color: "#0F172A", borderRight: "1px solid #E2E8F0", fontSize: 11.5 }}>
-                      {d.nrp}
-                    </td>
-                    <td style={{ padding: "8px 10px", textAlign: "center", fontFamily: "monospace", fontWeight: 700, color: COLORS.blueDark, borderRight: "1px solid #E2E8F0", fontSize: 11.5 }}>
-                      {d.nopens}
-                    </td>
-                    <td style={{ padding: "8px 12px", borderRight: "1px solid #E2E8F0", fontWeight: 700, color: "#0F172A" }}>
-                      <div>{d.nama}</div>
-                      <div style={{ fontSize: 10.5, color: "#64748B", fontWeight: 500 }}>{d.satker} ({d.unor})</div>
-                    </td>
-                    <td style={{ padding: "8px 10px", textAlign: "center", fontWeight: 700, borderRight: "1px solid #E2E8F0" }}>
-                      {d.kodeJiwa}
-                    </td>
-                    <td style={{ padding: "8px 10px", textAlign: "center", borderRight: "1px solid #E2E8F0" }}>
-                      <Badge color={d.isBerhenti ? "purple" : "gray"}>{d.masaPerolehanStr}</Badge>
-                    </td>
-                    <td style={{ padding: "8px 12px", textAlign: "right", fontFamily: "monospace", color: "#0F172A", borderRight: "1px solid #E2E8F0" }}>
-                      {fmt(d.brutoSetahun)}
-                    </td>
-                    <td style={{ padding: "8px 10px", textAlign: "right", fontFamily: "monospace", color: "#64748B", borderRight: "1px solid #E2E8F0" }}>
-                      {fmt(d.biayaPensiunSetahun)}
-                    </td>
-                    <td style={{ padding: "8px 10px", textAlign: "right", fontFamily: "monospace", fontWeight: 700, color: "#0F172A", borderRight: "1px solid #E2E8F0" }}>
-                      {fmt(d.pkp)}
-                    </td>
-                    <td style={{ padding: "8px 12px", textAlign: "right", fontFamily: "monospace", fontWeight: 800, color: "#1E40AF", borderRight: "1px solid #E2E8F0" }}>
-                      {fmt(d.pphTerutangSetahunP17)}
-                    </td>
-                    <td style={{ padding: "8px 12px", textAlign: "right", fontFamily: "monospace", color: "#059669", borderRight: "1px solid #E2E8F0" }}>
-                      {fmt(d.pphDipotongJanNov)}
-                    </td>
-                    <td style={{ padding: "8px 12px", textAlign: "right", fontFamily: "monospace", color: "#7C3AED", borderRight: "1px solid #E2E8F0" }}>
-                      {fmt(d.pphPenyesuaianAkhir)}
-                    </td>
-                    <td style={{ padding: "8px 10px", textAlign: "center" }}>
-                      <Badge color={d.statusNPWP.includes("Sementara") ? "yellow" : "green"}>
-                        {d.statusNPWP.includes("Sementara") ? "NIK Sementara (Validasi)" : "NIK Terpadan Valid"}
-                      </Badge>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        </div>
+        <RekapSPTTahunan
+          dataTahunan={dataTahunan}
+          onOpenPreview={setPreview}
+          onGoToValidasiNIK={() => setTab("validasi_nik")}
+        />
       )}
 
-      {/* ========================================================================= */}
       {/* TAB 4: PERBANDINGAN & AUDIT TER VS PASAL 17 (BRD 4.5.25) */}
       {/* ========================================================================= */}
       {tab === "komparasi_audit" && (
-        <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
-          {/* Header & Controls */}
-          <div style={{ background: "#FFFFFF", borderRadius: 8, padding: 18, border: "1px solid #E2E8F0" }}>
-            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", marginBottom: 14, flexWrap: "wrap", gap: 10 }}>
-              <div>
-                <SectionTitle action={<Badge color="blue">Audit Trail &amp; Verifikasi Komparatif</Badge>}>
-                  Perbandingan Nilai PPh 21 Metode Baru (TER) vs Metode Lama (PPh Pasal 17)
-                </SectionTitle>
-                <div style={{ fontSize: 12, color: "#64748B", marginTop: 4, lineHeight: 1.5 }}>
-                  Sarana verifikasi, uji petik, dan audit komparasi atas fluktuasi potongan bulanan (Masa Januari s.d. November) serta pembuktian rekonsiliasi tahunan (Masa Desember / Dapem Terakhir) sesuai <strong>PMK 168/2023</strong> dan <strong>PP 58/2023</strong>.
-                </div>
-              </div>
+        <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
+          {/* TOOLBAR 1 BARIS: TAHUN | MASA PAJAK | SATKER | SEARCH | EXPORT */}
+          <div
+            style={{
+              background: "#FFFFFF",
+              border: "1px solid #E2E8F0",
+              borderRadius: 10,
+              padding: "12px 16px",
+              display: "flex",
+              gap: 10,
+              flexWrap: "wrap",
+              alignItems: "flex-end",
+            }}
+          >
+            <div style={{ minWidth: 100 }}>
+              <div style={{ fontSize: 11, fontWeight: 600, color: "#64748B", marginBottom: 4 }}>Tahun</div>
+              <Select value={filterTahunTER} onChange={setFilterTahunTER} options={TAHUN_OPTIONS} />
+            </div>
 
+            <div style={{ minWidth: 185 }}>
+              <div style={{ fontSize: 11, fontWeight: 600, color: "#64748B", marginBottom: 4 }}>Masa Pajak</div>
+              <Select value={filterBulanKomparasi} onChange={setFilterBulanKomparasi} options={OPSI_BULAN_KOMPARASI} />
+            </div>
+
+            <div style={{ minWidth: 125 }}>
+              <div style={{ fontSize: 11, fontWeight: 600, color: "#64748B", marginBottom: 4 }}>Satker</div>
+              <Select
+                value={filterSatker}
+                onChange={setFilterSatker}
+                options={["Semua", "TNI AD", "TNI AL", "TNI AU", "POLRI", "ASN Kemenhan", "ASN Polri"]}
+              />
+            </div>
+
+            <div style={{ flex: 1, minWidth: 210 }}>
+              <div style={{ fontSize: 11, fontWeight: 600, color: "#64748B", marginBottom: 4 }}>Cari Peserta</div>
+              <div style={{ position: "relative" }}>
+                <Search
+                  size={14}
+                  color="#94A3B8"
+                  style={{ position: "absolute", left: 10, top: "50%", transform: "translateY(-50%)" }}
+                />
+                <input
+                  type="text"
+                  placeholder="Nama, NRP, NOPENS, atau NIK..."
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                  style={{
+                    width: "100%",
+                    padding: "7px 10px 7px 32px",
+                    borderRadius: 6,
+                    border: "1px solid #CBD5E1",
+                    fontSize: 12.5,
+                    outline: "none",
+                    boxSizing: "border-box",
+                  }}
+                />
+              </div>
+            </div>
+
+            <div>
               <Btn variant="primary" size="sm" onClick={() => handleExportTab("komparasi_audit")}>
-                <Download size={13} /> Ekspor Tabel Komparasi (Excel)
+                <Download size={13} /> Ekspor (.xlsx)
               </Btn>
             </div>
+          </div>
 
-            {/* Stat Cards Summary */}
-            <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(200px, 1fr))", gap: 12, marginBottom: 16 }}>
-              <StatCard
-                icon={<Users size={IC} />}
-                label="Total Peserta Sampel"
-                value={`${filteredDataKomparasi.length} WP`}
-                sub={`Mode: ${filterBulanKomparasi}`}
-                color={COLORS.blue}
-              />
-              <StatCard
-                icon={<Building2 size={IC} />}
-                label={`Bruto ${isKomparasiTahunan ? "Setahun" : "Masa Ini"}`}
-                value={fmt(totalBrutoKomparasi)}
-                sub="Total dasar pemotongan pajak"
-                color={COLORS.gray800}
-              />
-              <StatCard
-                icon={<Calculator size={IC} />}
-                label={`PPh 21 Baru (${isKomparasiTahunan ? "Tahunan" : "TER/P17"})`}
-                value={fmt(totalPPhBaruKomparasi)}
-                sub="Metode Baru (PP 58 & PMK 168)"
-                color={COLORS.blueDark}
-              />
-              <StatCard
-                icon={<Scale size={IC} />}
-                label={`PPh 21 Lama (${isKomparasiTahunan ? "Tahunan" : "P17 Rata2"})`}
-                value={fmt(totalPPhLamaKomparasi)}
-                sub="Simulasi Metode Lama (Pasal 17)"
-                color={COLORS.gray600}
-              />
-              <StatCard
-                icon={<AlertTriangle size={IC} />}
-                label="Selisih Bersih (Delta)"
-                value={(totalSelisihKomparasi > 0 ? "+" : "") + fmt(totalSelisihKomparasi)}
-                sub={totalSelisihKomparasi === 0 ? "100% Imbang (Nihil Selisih)" : totalSelisihKomparasi > 0 ? "TER Lebih Tinggi di masa ini" : "TER Lebih Rendah di masa ini"}
-                color={totalSelisihKomparasi === 0 ? COLORS.green : totalSelisihKomparasi > 0 ? COLORS.red : COLORS.orange}
-              />
+          {/* UNIFIED SUMMARY STRIP */}
+          <div
+            style={{
+              display: "grid",
+              gridTemplateColumns: "repeat(auto-fit, minmax(190px, 1fr))",
+              background: "#FFFFFF",
+              border: "1px solid #E2E8F0",
+              borderRadius: 10,
+              overflow: "hidden",
+              fontVariantNumeric: "tabular-nums",
+            }}
+          >
+            <div style={{ padding: "12px 16px", borderRight: "1px solid #F1F5F9" }}>
+              <div style={{ fontSize: 11.5, fontWeight: 600, color: "#64748B" }}>Peserta ({filterBulanKomparasi})</div>
+              <div style={{ fontSize: 18, fontWeight: 800, color: "#0F172A", marginTop: 4 }}>
+                {filteredDataKomparasi.length} WP
+              </div>
+              <div style={{ fontSize: 11, color: "#64748B", marginTop: 2 }}>Tahun Pajak {filterTahunTER}</div>
             </div>
 
-            {/* Table */}
-            <div style={{ overflowX: "auto", borderRadius: 6, border: "1px solid #CBD5E1" }}>
-              <table style={{ width: "100%", borderCollapse: "collapse", fontSize: 12 }}>
+            <div style={{ padding: "12px 16px", borderRight: "1px solid #F1F5F9" }}>
+              <div style={{ fontSize: 11.5, fontWeight: 600, color: "#64748B" }}>Penghasilan Bruto</div>
+              <div style={{ fontSize: 18, fontWeight: 800, color: "#0F172A", marginTop: 4 }}>
+                {fmt(totalBrutoKomparasi)}
+              </div>
+              <div style={{ fontSize: 11, color: "#64748B", marginTop: 2 }}>Dasar pengenaan pajak</div>
+            </div>
+
+            <div style={{ padding: "12px 16px", borderRight: "1px solid #F1F5F9" }}>
+              <div style={{ fontSize: 11.5, fontWeight: 600, color: "#64748B" }}>PPh 21 Metode TER</div>
+              <div style={{ fontSize: 18, fontWeight: 800, color: "#1D4ED8", marginTop: 4 }}>
+                {fmt(totalPPhBaruKomparasi)}
+              </div>
+              <div style={{ fontSize: 11, color: "#64748B", marginTop: 2 }}>PP 58/2023 &amp; PMK 168</div>
+            </div>
+
+            <div style={{ padding: "12px 16px", borderRight: "1px solid #F1F5F9" }}>
+              <div style={{ fontSize: 11.5, fontWeight: 600, color: "#64748B" }}>PPh 21 Pasal 17</div>
+              <div style={{ fontSize: 18, fontWeight: 800, color: "#475569", marginTop: 4 }}>
+                {fmt(totalPPhLamaKomparasi)}
+              </div>
+              <div style={{ fontSize: 11, color: "#64748B", marginTop: 2 }}>Simulasi tarif progresif</div>
+            </div>
+
+            <div style={{ padding: "12px 16px" }}>
+              <div style={{ fontSize: 11.5, fontWeight: 600, color: "#64748B" }}>Selisih (TER − P17)</div>
+              <div
+                style={{
+                  fontSize: 18,
+                  fontWeight: 800,
+                  marginTop: 4,
+                  color: totalSelisihKomparasi === 0 ? "#059669" : totalSelisihKomparasi > 0 ? "#DC2626" : "#059669",
+                }}
+              >
+                {(totalSelisihKomparasi > 0 ? "+" : "") + fmt(totalSelisihKomparasi)}
+              </div>
+              <div style={{ fontSize: 11, color: "#64748B", marginTop: 2 }}>
+                {totalSelisihKomparasi === 0 ? "100% Imbang (Nihil)" : totalSelisihKomparasi > 0 ? "TER lebih tinggi" : "TER lebih rendah"}
+              </div>
+            </div>
+          </div>
+
+          {/* TABEL GABUNGAN TABEL 25 + BRD */}
+          <div style={{ background: "#FFFFFF", borderRadius: 10, border: "1px solid #E2E8F0", overflow: "hidden" }}>
+            <div style={{ overflowX: "auto" }}>
+              <table style={{ width: "100%", borderCollapse: "collapse", fontSize: 12, fontVariantNumeric: "tabular-nums" }}>
                 <thead>
-                  <tr style={{ background: "#F8FAFC", color: "#64748B" }}>
-                    <th style={{ padding: "9px 8px", textAlign: "center", width: 36, borderRight: "1px solid #E2E8F0" }}>No</th>
-                    <th style={{ padding: "9px 10px", textAlign: "center", borderRight: "1px solid #E2E8F0" }}>NIK</th>
-                    <th style={{ padding: "9px 10px", textAlign: "center", borderRight: "1px solid #E2E8F0" }}>NRP</th>
-                    <th style={{ padding: "9px 10px", textAlign: "center", borderRight: "1px solid #E2E8F0" }}>NOPENS</th>
-                    <th style={{ padding: "9px 12px", textAlign: "left", borderRight: "1px solid #E2E8F0" }}>Peserta Pensiun</th>
-                    <th style={{ padding: "9px 8px", textAlign: "center", borderRight: "1px solid #E2E8F0" }}>PTKP</th>
-                    <th style={{ padding: "9px 10px", textAlign: "center", borderRight: "1px solid #E2E8F0" }}>Masa Pajak</th>
-                    <th style={{ padding: "9px 12px", textAlign: "right", borderRight: "1px solid #E2E8F0" }}>Penghasilan Bruto</th>
-                    <th style={{ padding: "9px 12px", textAlign: "right", borderRight: "1px solid #E2E8F0" }}>PPh 21 Metode Baru</th>
-                    <th style={{ padding: "9px 12px", textAlign: "right", borderRight: "1px solid #E2E8F0" }}>PPh 21 Metode Lama</th>
-                    <th style={{ padding: "9px 12px", textAlign: "right", borderRight: "1px solid #E2E8F0" }}>Selisih (Baru - Lama)</th>
-                    <th style={{ padding: "9px 10px", textAlign: "center", borderRight: "1px solid #E2E8F0" }}>% Selisih</th>
-                    <th style={{ padding: "9px 10px", textAlign: "center", borderRight: "1px solid #E2E8F0" }}>Status Evaluasi</th>
-                    <th style={{ padding: "9px 10px", textAlign: "center" }}>Aksi Audit</th>
+                  <tr style={{ background: "#F1F5F9", color: "#334155", borderBottom: "2px solid #CBD5E1" }}>
+                    <th style={{ padding: "10px 8px", textAlign: "center", width: 36 }}>No</th>
+                    <th style={{ padding: "10px 10px", textAlign: "left" }}>NRP / Nopens</th>
+                    <th style={{ padding: "10px 12px", textAlign: "left" }}>Nama KEP &amp; Dukcapil</th>
+                    <th style={{ padding: "10px 10px", textAlign: "center" }}>NIK</th>
+                    <th style={{ padding: "10px 8px", textAlign: "center" }}>Kode Jiwa</th>
+                    <th style={{ padding: "10px 10px", textAlign: "center" }}>Masa Pajak</th>
+                    <th style={{ padding: "10px 12px", textAlign: "right" }}>Penghasilan Bruto</th>
+                    <th style={{ padding: "10px 12px", textAlign: "right" }}>PPh 21 Metode TER</th>
+                    <th style={{ padding: "10px 12px", textAlign: "right" }}>PPh 21 Metode Pasal 17</th>
+                    <th style={{ padding: "10px 12px", textAlign: "right" }}>Selisih (TER − P17)</th>
+                    <th style={{ padding: "10px 10px", textAlign: "center" }}>% Selisih</th>
+                    <th style={{ padding: "10px 12px", textAlign: "left" }}>Keterangan</th>
                   </tr>
                 </thead>
                 <tbody>
                   {filteredDataKomparasi.map((d, i) => {
                     const isZero = d.selisihEvaluasi === 0;
                     const isHigher = d.selisihEvaluasi > 0;
+                    const rowBg = "#FFFFFF";
+                    const namaDukcapil = d.namaDukcapil || d.nama;
                     return (
                       <tr
                         key={d.id}
-                        style={{
-                          borderBottom: "1px solid #E2E8F0",
-                          background: d.isDapemTerakhirBulanIni
-                            ? "#FAF5FF"
-                            : isZero
-                            ? (i % 2 === 1 ? "#F8FAFC" : "#FFFFFF")
-                            : isHigher
-                            ? "#FFFBFB"
-                            : "#F0FDF4",
-                        }}
-                        onMouseEnter={(e) => (e.currentTarget.style.background = "#F1F5F9")}
-                        onMouseLeave={(e) =>
-                          (e.currentTarget.style.background = d.isDapemTerakhirBulanIni
-                            ? "#FAF5FF"
-                            : isZero
-                            ? (i % 2 === 1 ? "#F8FAFC" : "#FFFFFF")
-                            : isHigher
-                            ? "#FFFBFB"
-                            : "#F0FDF4")
-                        }
+                        style={{ borderBottom: "1px solid #E2E8F0", background: rowBg }}
+                        onMouseEnter={(e) => (e.currentTarget.style.background = "#F8FAFC")}
+                        onMouseLeave={(e) => (e.currentTarget.style.background = rowBg)}
                       >
-                        <td style={{ padding: "8px 8px", textAlign: "center", color: "#64748B", borderRight: "1px solid #E2E8F0" }}>{i + 1}</td>
-                        <td style={{ padding: "8px 10px", textAlign: "center", fontFamily: "monospace", color: "#334155", borderRight: "1px solid #E2E8F0", fontSize: 11.5 }}>
+                        <td style={{ padding: "9px 8px", textAlign: "center", color: "#64748B" }}>{i + 1}</td>
+                        <td style={{ padding: "9px 10px", fontFamily: "monospace", fontSize: 11.5 }}>
+                          <div style={{ fontWeight: 700, color: "#0F172A" }}>{d.nrp}</div>
+                          <div style={{ fontSize: 11, color: "#1D4ED8" }}>{d.nopens}</div>
+                        </td>
+                        <td style={{ padding: "9px 12px", minWidth: 190 }}>
+                          <div style={{ fontWeight: 700, color: "#0F172A" }}>{d.nama}</div>
+                          <div style={{ fontSize: 10.5, color: "#64748B", marginTop: 2 }}>
+                            Dukcapil: <span style={{ color: "#334155", fontWeight: 600 }}>{namaDukcapil}</span>
+                          </div>
+                        </td>
+                        <td style={{ padding: "9px 10px", textAlign: "center", fontFamily: "monospace", fontSize: 11.5, color: "#334155" }}>
                           {d.nik}
                         </td>
-                        <td style={{ padding: "8px 10px", textAlign: "center", fontFamily: "monospace", fontWeight: 700, color: "#0F172A", borderRight: "1px solid #E2E8F0", fontSize: 11.5 }}>
-                          {d.nrp}
+                        <td style={{ padding: "9px 8px", textAlign: "center", fontFamily: "monospace", fontWeight: 700, color: "#0F172A" }}>
+                          {getKodeJiwa4Digit(d)}
                         </td>
-                        <td style={{ padding: "8px 10px", textAlign: "center", fontFamily: "monospace", fontWeight: 700, color: COLORS.blueDark, borderRight: "1px solid #E2E8F0", fontSize: 11.5 }}>
-                          {d.nopens}
-                        </td>
-                        <td style={{ padding: "8px 12px", borderRight: "1px solid #E2E8F0" }}>
-                          <div style={{ fontWeight: 700, color: "#0F172A" }}>{d.nama}</div>
-                          <div style={{ fontSize: 10.5, color: "#64748B" }}>{d.satker} ({d.unor})</div>
-                        </td>
-                        <td style={{ padding: "8px 8px", textAlign: "center", borderRight: "1px solid #E2E8F0" }}>
-                          <span style={{ fontWeight: 800, color: "#0F172A" }}>{d.kodeJiwa}</span>
-                          <div style={{ fontSize: 9.5, color: "#64748B" }}>{d.kategoriTER}</div>
-                        </td>
-                        <td style={{ padding: "8px 10px", textAlign: "center", fontWeight: 600, color: "#334155", borderRight: "1px solid #E2E8F0", fontSize: 11.5 }}>
+                        <td style={{ padding: "9px 10px", textAlign: "center", fontSize: 11.5, color: "#334155", fontWeight: 600 }}>
                           {d.masaPajakLabel}
                         </td>
-                        <td style={{ padding: "8px 12px", textAlign: "right", fontFamily: "monospace", color: d.brutoEvaluasi === 0 ? "#94A3B8" : "#0F172A", borderRight: "1px solid #E2E8F0", fontWeight: 600 }}>
+                        <td style={{ padding: "9px 12px", textAlign: "right", fontWeight: 600, color: d.brutoEvaluasi === 0 ? "#94A3B8" : "#0F172A" }}>
                           {fmt(d.brutoEvaluasi)}
                         </td>
-                        <td style={{ padding: "8px 12px", textAlign: "right", fontFamily: "monospace", fontWeight: 700, color: d.pphBaruEvaluasi < 0 ? "#059669" : "#1D4ED8", borderRight: "1px solid #E2E8F0" }}>
+                        <td style={{ padding: "9px 12px", textAlign: "right", fontWeight: 700, color: d.pphBaruEvaluasi < 0 ? "#059669" : "#1D4ED8" }}>
                           {d.pphBaruEvaluasi < 0 ? `- ${fmt(Math.abs(d.pphBaruEvaluasi))} (LB)` : fmt(d.pphBaruEvaluasi)}
                         </td>
-                        <td style={{ padding: "8px 12px", textAlign: "right", fontFamily: "monospace", color: "#475569", borderRight: "1px solid #E2E8F0" }}>
+                        <td style={{ padding: "9px 12px", textAlign: "right", color: "#475569" }}>
                           {fmt(d.pphLamaEvaluasi)}
                         </td>
                         <td
                           style={{
-                            padding: "8px 12px",
+                            padding: "9px 12px",
                             textAlign: "right",
-                            fontFamily: "monospace",
                             fontWeight: 700,
                             color: isZero ? "#64748B" : isHigher ? "#DC2626" : "#059669",
-                            borderRight: "1px solid #E2E8F0",
                           }}
                         >
                           {isZero ? "Rp 0" : (isHigher ? "+" : "") + fmt(d.selisihEvaluasi)}
                         </td>
                         <td
                           style={{
-                            padding: "8px 10px",
+                            padding: "9px 10px",
                             textAlign: "center",
-                            fontFamily: "monospace",
                             fontWeight: 700,
                             color: isZero ? "#64748B" : isHigher ? "#DC2626" : "#059669",
-                            borderRight: "1px solid #E2E8F0",
                           }}
                         >
                           {d.selisihPersenStr}
                         </td>
-                        <td style={{ padding: "8px 10px", textAlign: "center", borderRight: "1px solid #E2E8F0" }}>
-                          <Badge color={d.badgeColor}>
-                            {d.statusEvaluasi}
-                          </Badge>
-                        </td>
-                        <td style={{ padding: "8px 10px", textAlign: "center" }}>
-                          <button
-                            onClick={() => setModalRincian12Bulan(d)}
-                            style={{
-                              background: "#EFF6FF",
-                              border: "1px solid #BFDBFE",
-                              color: "#1D4ED8",
-                              padding: "4px 8px",
-                              borderRadius: 4,
-                              cursor: "pointer",
-                              fontSize: 11,
-                              fontWeight: 700,
-                              display: "inline-flex",
-                              alignItems: "center",
-                              gap: 4,
-                              whiteSpace: "nowrap",
-                            }}
-                          >
-                            <Calendar size={12} /> Rincian 12 Bulan
-                          </button>
+                        <td style={{ padding: "9px 12px", minWidth: 165 }}>
+                          <Badge color={d.badgeColor}>{d.statusEvaluasi}</Badge>
+                          <div style={{ fontSize: 10.5, color: "#64748B", marginTop: 3 }}>
+                            {d.keteranganEvaluasi}
+                          </div>
                         </td>
                       </tr>
                     );
                   })}
                   {/* Total Row */}
-                  <tr style={{ background: "#F1F5F9", fontWeight: 800 }}>
-                    <td colSpan={7} style={{ padding: "9px 12px", color: "#0F172A", borderRight: "1px solid #CBD5E1" }}>
-                      TOTAL EVALUASI AUDIT ({filteredDataKomparasi.length} PESERTA) — {filterBulanKomparasi}
+                  <tr style={{ background: "#F1F5F9", fontWeight: 800, borderTop: "2px solid #CBD5E1" }}>
+                    <td colSpan={6} style={{ padding: "10px 12px", color: "#0F172A" }}>
+                      TOTAL ({filteredDataKomparasi.length} PESERTA) — {filterBulanKomparasi} {filterTahunTER}
                     </td>
-                    <td style={{ padding: "9px 12px", textAlign: "right", fontFamily: "monospace", borderRight: "1px solid #CBD5E1" }}>
+                    <td style={{ padding: "10px 12px", textAlign: "right" }}>
                       {fmt(totalBrutoKomparasi)}
                     </td>
-                    <td style={{ padding: "9px 12px", textAlign: "right", fontFamily: "monospace", color: "#1D4ED8", borderRight: "1px solid #CBD5E1", fontSize: 13 }}>
+                    <td style={{ padding: "10px 12px", textAlign: "right", color: "#1D4ED8" }}>
                       {fmt(totalPPhBaruKomparasi)}
                     </td>
-                    <td style={{ padding: "9px 12px", textAlign: "right", fontFamily: "monospace", color: "#475569", borderRight: "1px solid #CBD5E1", fontSize: 13 }}>
+                    <td style={{ padding: "10px 12px", textAlign: "right", color: "#475569" }}>
                       {fmt(totalPPhLamaKomparasi)}
                     </td>
-                    <td style={{ padding: "9px 12px", textAlign: "right", fontFamily: "monospace", color: totalSelisihKomparasi === 0 ? "#059669" : totalSelisihKomparasi > 0 ? "#DC2626" : "#059669", borderRight: "1px solid #CBD5E1", fontSize: 13 }}>
+                    <td
+                      style={{
+                        padding: "10px 12px",
+                        textAlign: "right",
+                        color: totalSelisihKomparasi === 0 ? "#059669" : totalSelisihKomparasi > 0 ? "#DC2626" : "#059669",
+                      }}
+                    >
                       {totalSelisihKomparasi === 0 ? "Rp 0" : (totalSelisihKomparasi > 0 ? "+" : "") + fmt(totalSelisihKomparasi)}
                     </td>
-                    <td style={{ padding: "9px 10px", textAlign: "center", borderRight: "1px solid #CBD5E1" }}>—</td>
-                    <td colSpan={2} style={{ padding: "9px 10px", textAlign: "center" }}>
+                    <td style={{ padding: "10px 10px", textAlign: "center" }}>—</td>
+                    <td style={{ padding: "10px 12px" }}>
                       <Badge color={totalSelisihKomparasi === 0 ? "green" : "blue"}>
                         {totalSelisihKomparasi === 0 ? "✓ 100% Selaras Imbang" : "Audit Terverifikasi"}
                       </Badge>
@@ -3068,8 +2483,6 @@ export const Perpajakan = ({ defaultTab = "ter_jan_nov" }) => {
               </table>
             </div>
           </div>
-
-          {/* ========================================================================= */}
           {/* MODAL RINCIAN 12 BULAN KOMPARASI PER PESERTA */}
           {/* ========================================================================= */}
           {modalRincian12Bulan && (() => {
