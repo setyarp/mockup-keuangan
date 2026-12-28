@@ -275,7 +275,7 @@ const INITIAL_TAGIHAN_TW = [
   { id: "AUT-TW1-01", triwulan: "TW1", periode: "TW I 2026", namaMitra: "BJB", kompensasi: 3500, peserta: 32448, noSurat: "S-1101/KU05.05/N/IV/2026", tglSurat: "2026-04-30", tglKirimEmail: "2026-05-04", tglDiterimaBerkas: "2026-05-21", tglSetoran: "2026-05-29" },
   { id: "AUT-TW1-02", triwulan: "TW1", periode: "TW I 2026", namaMitra: "BNI", kompensasi: 3500, peserta: 20731, noSurat: "S-1102/KU05.05/N/IV/2026", tglSurat: "2026-04-30", tglKirimEmail: "2026-05-04", tglDiterimaBerkas: "2026-05-12", tglSetoran: "2026-05-13" },
   { id: "AUT-TW1-03", triwulan: "TW1", periode: "TW I 2026", namaMitra: "JATENG", kompensasi: 3500, peserta: 12356, noSurat: "S-1103/KU05.05/N/IV/2026", tglSurat: "2026-04-30", tglKirimEmail: "2026-05-04", tglDiterimaBerkas: "2026-05-08", tglSetoran: "2026-05-11" },
-  { id: "AUT-TW1-04", triwulan: "TW1", periode: "TW I 2026", namaMitra: "JATIM", kompensasi: 3500, peserta: 7526, noSurat: "S-1104/KU05.05/N/IV/2026", tglSurat: "2026-04-30", tglKirimEmail: "2026-05-04", tglDiterimaBerkas: "2026-05-14", tglSetoran: "2026-05-26" },
+  { id: "AUT-TW1-04", triwulan: "TW1", periode: "TW I 2026", namaMitra: "JATIM", kompensasi: 3500, peserta: 7526, noSurat: "S-1104/KU05.05/N/IV/2026", tglSurat: "2026-04-30", tglKirimEmail: "2026-05-04", tglDiterimaBerkas: "2026-05-14", tglSetoran: "2026-06-08" },
   { id: "AUT-TW1-05", triwulan: "TW1", periode: "TW I 2026", namaMitra: "BRI", kompensasi: 3500, peserta: 399728, noSurat: "S-1105/KU05.05/N/IV/2026", tglSurat: "2026-04-30", tglKirimEmail: "2026-05-04", tglDiterimaBerkas: "2026-05-08", tglSetoran: "2026-05-22" },
   { id: "AUT-TW1-06", triwulan: "TW1", periode: "TW I 2026", namaMitra: "BTN", kompensasi: 3500, peserta: 27235, noSurat: "S-1106/KU05.05/N/IV/2026", tglSurat: "2026-04-30", tglKirimEmail: "2026-05-04", tglDiterimaBerkas: "2026-05-08", tglSetoran: "2026-05-22" },
   { id: "AUT-TW1-07", triwulan: "TW1", periode: "TW I 2026", namaMitra: "SMBC", kompensasi: 3500, peserta: 160291, noSurat: "S-1107/KU05.05/N/IV/2026", tglSurat: "2026-04-30", tglKirimEmail: "2026-05-04", tglDiterimaBerkas: "2026-05-18", tglSetoran: "2026-05-25" },
@@ -285,6 +285,30 @@ const INITIAL_TAGIHAN_TW = [
   { id: "AUT-TW1-11", triwulan: "TW1", periode: "TW I 2026", namaMitra: "BSI", kompensasi: 3500, peserta: 38465, noSurat: "S-1111/KU05.05/N/IV/2026", tglSurat: "2026-04-30", tglKirimEmail: "2026-05-04", tglDiterimaBerkas: "2026-05-08", tglSetoran: "2026-05-13" },
   { id: "AUT-TW1-12", triwulan: "TW1", periode: "TW I 2026", namaMitra: "BWS", kompensasi: 3500, peserta: 206527, noSurat: "S-1112/KU05.05/N/IV/2026", tglSurat: "2026-04-30", tglKirimEmail: "2026-05-04", tglDiterimaBerkas: "2026-05-12", tglSetoran: "" },
   { id: "AUT-TW1-13", triwulan: "TW1", periode: "TW I 2026", namaMitra: "POSINDO", kompensasi: 3500, peserta: 371815, noSurat: "S-1113/KU05.05/N/IV/2026", tglSurat: "2026-04-30", tglKirimEmail: "2026-05-04", tglDiterimaBerkas: "2026-05-14", tglSetoran: "" }
+];
+
+// Data Awal Surat Tagihan Denda Keterlambatan (untuk tagihan pokok yang selesai dibayar melewati jatuh tempo)
+const INITIAL_DENDA_TW = [
+  {
+    id: "DEN-TW1-01",
+    tagihanId: "AUT-TW1-04",
+    tahun: "2026",
+    triwulan: "TW1",
+    periode: "TW I 2026",
+    namaMitra: "JATIM",
+    noSuratPokok: "S-1104/KU05.05/N/IV/2026",
+    hariTerlambat: 5,
+    nominalDenda: 18691,
+    noSuratDenda: "S-1201/KU05.05/N/VI/2026",
+    tglSuratDenda: "2026-06-12",
+    perihal: "Tagihan Denda Keterlambatan Pembayaran Imbal Jasa Autentikasi Digital TW I 2026 — JATIM",
+    lampiran: "1 (Satu) Berkas Rincian Perhitungan Denda Keterlambatan",
+    pejabat: "HELMI I. SATRIYONO",
+    jabatan: "DIREKTUR KEUANGAN DAN MANAJEMEN RISIKO",
+    nppPejabat: "NPP. 1974081201",
+    tglDiterimaBerkas: "2026-06-15",
+    tglSetoranDenda: ""
+  }
 ];
 
 export const AuthDigitalWorkflow = ({
@@ -310,8 +334,29 @@ export const AuthDigitalWorkflow = ({
   const [searchQuery, setSearchQuery] = useState("");
   const [filterStatus, setFilterStatus] = useState("Semua");
 
-  // State Data Tagihan (Output 2)
+  // State Data Tagihan (Output 2) & Denda Keterlambatan
   const [tagihanList, setTagihanList] = useState(INITIAL_TAGIHAN_TW);
+  const [dendaList, setDendaList] = useState(INITIAL_DENDA_TW);
+  const [filterStatusDenda, setFilterStatusDenda] = useState("Semua");
+
+  // State Modal Form Terbitkan Surat Tagihan Denda Keterlambatan
+  const [dendaModal, setDendaModal] = useState(null);
+  const [dendaForm, setDendaForm] = useState({
+    perihal: "",
+    lampiran: "",
+    pejabat: "HELMI I. SATRIYONO",
+    jabatan: "DIREKTUR KEUANGAN DAN MANAJEMEN RISIKO",
+    nppPejabat: "NPP. 1974081201"
+  });
+
+  // State Modal Update Monitoring Surat & Setoran Denda
+  const [updateDendaModal, setUpdateDendaModal] = useState(null);
+  const [dendaDateForm, setDendaDateForm] = useState({
+    noSuratDenda: "",
+    tglSuratDenda: "",
+    tglDiterimaBerkas: "",
+    tglSetoranDenda: ""
+  });
 
   // State Modal Form Terbitkan Surat Tagihan (dari Output 1 -> Output 2)
   const [billingModal, setBillingModal] = useState(null);
@@ -680,6 +725,173 @@ export const AuthDigitalWorkflow = ({
           }
         ],
         totalNominal: fmt(row.totalTagihan)
+      }
+    });
+  };
+
+  // Data Monitoring Denda Keterlambatan (HANYA surat tagihan denda yang sudah dibuat)
+  const monitoringDendaRows = useMemo(() => {
+    return dendaList
+      .filter((d) => (d.tahun || "2026") === selectedYear && d.triwulan === selectedTW)
+      .map((dendaRecord, idx) => {
+        const bill = computedTagihan.find((t) => t.id === dendaRecord.tagihanId) || {
+          id: dendaRecord.tagihanId,
+          namaMitra: dendaRecord.namaMitra,
+          noSurat: dendaRecord.noSuratPokok,
+          periode: dendaRecord.periode,
+          totalTagihan: 0,
+          jatuhTempo: "",
+          tglSetoran: "",
+          hariTerlambat: dendaRecord.hariTerlambat,
+          denda: dendaRecord.nominalDenda,
+        };
+        const jatuhTempoDenda = dendaRecord.tglDiterimaBerkas
+          ? addWorkDaysISO(dendaRecord.tglDiterimaBerkas, 14)
+          : "";
+        let statusDenda = "Menunggu Berkas";
+        if (dendaRecord.tglSetoranDenda) {
+          statusDenda = "Denda Lunas";
+        } else if (dendaRecord.tglDiterimaBerkas) {
+          statusDenda = "Belum Dibayar";
+        }
+        return {
+          no: idx + 1,
+          bill,
+          dendaRecord,
+          jatuhTempoDenda,
+          statusDenda,
+        };
+      });
+  }, [computedTagihan, dendaList, selectedYear, selectedTW]);
+
+  const filteredDendaRows = useMemo(() => {
+    return monitoringDendaRows.filter((r) => {
+      if (filterStatusDenda !== "Semua" && r.statusDenda !== filterStatusDenda) return false;
+      if (searchQuery.trim()) {
+        const q = searchQuery.toLowerCase();
+        const noDenda = r.dendaRecord?.noSuratDenda || "";
+        return (
+          r.bill.namaMitra.toLowerCase().includes(q) ||
+          r.bill.noSurat.toLowerCase().includes(q) ||
+          noDenda.toLowerCase().includes(q)
+        );
+      }
+      return true;
+    });
+  }, [monitoringDendaRows, filterStatusDenda, searchQuery]);
+
+  // Buka Form Buat Surat Tagihan Denda Keterlambatan (mekanisme sama dengan Buat Surat Tagihan Imbal Jasa)
+  const handleOpenDendaModal = (billRow) => {
+    if (!billRow) return;
+    setDendaModal(billRow);
+    setDendaForm({
+      perihal: `Tagihan Denda Keterlambatan Pembayaran Imbal Jasa Autentikasi Digital ${billRow.periode} — ${billRow.namaMitra}`,
+      lampiran: "1 (Satu) Berkas Rincian Perhitungan Denda Keterlambatan",
+      pejabat: "HELMI I. SATRIYONO",
+      jabatan: "DIREKTUR KEUANGAN DAN MANAJEMEN RISIKO",
+      nppPejabat: "NPP. 1974081201"
+    });
+  };
+
+  // Submit Form Buat Surat Tagihan Denda -> Masuk ke Monitoring Denda Keterlambatan
+  const handleSubmitDenda = (e) => {
+    e.preventDefault();
+    if (!dendaModal) return;
+    const newDenda = {
+      id: `DEN-${selectedTW}-${Date.now().toString().slice(-4)}`,
+      tagihanId: dendaModal.id,
+      tahun: dendaModal.tahun || selectedYear,
+      triwulan: dendaModal.triwulan,
+      periode: dendaModal.periode,
+      namaMitra: dendaModal.namaMitra,
+      noSuratPokok: dendaModal.noSurat,
+      hariTerlambat: dendaModal.hariTerlambat,
+      nominalDenda: dendaModal.denda,
+      noSuratDenda: "",
+      tglSuratDenda: "",
+      perihal: dendaForm.perihal,
+      lampiran: dendaForm.lampiran,
+      pejabat: dendaForm.pejabat,
+      jabatan: dendaForm.jabatan,
+      nppPejabat: dendaForm.nppPejabat,
+      tglDiterimaBerkas: "",
+      tglSetoranDenda: ""
+    };
+    setDendaList((prev) => [...prev, newDenda]);
+    setNotice(
+      `Draft Surat Tagihan Denda untuk ${dendaModal.namaMitra} (${fmt(dendaModal.denda)}) berhasil dibuat. Silakan lengkapi No. & Tgl Surat di Monitoring Denda Keterlambatan.`
+    );
+    setDendaModal(null);
+    setSubTab("monitoring_denda");
+    setTimeout(() => setNotice(null), 6000);
+  };
+
+  const handleOpenUpdateDenda = (row) => {
+    if (!row?.dendaRecord) return;
+    setUpdateDendaModal(row);
+    setDendaDateForm({
+      noSuratDenda: row.dendaRecord.noSuratDenda || "",
+      tglSuratDenda: row.dendaRecord.tglSuratDenda || "",
+      tglDiterimaBerkas: row.dendaRecord.tglDiterimaBerkas || "",
+      tglSetoranDenda: row.dendaRecord.tglSetoranDenda || ""
+    });
+  };
+
+  const handleSaveDendaDates = (e) => {
+    e.preventDefault();
+    if (!updateDendaModal?.dendaRecord) return;
+    setDendaList((prev) =>
+      prev.map((d) =>
+        d.id === updateDendaModal.dendaRecord.id
+          ? {
+              ...d,
+              noSuratDenda: dendaDateForm.noSuratDenda.trim(),
+              tglSuratDenda: dendaDateForm.tglSuratDenda,
+              tglDiterimaBerkas: dendaDateForm.tglDiterimaBerkas,
+              tglSetoranDenda: dendaDateForm.tglSetoranDenda
+            }
+          : d
+      )
+    );
+    setNotice(
+      `Monitoring surat denda ${updateDendaModal.bill.namaMitra} (${dendaDateForm.noSuratDenda.trim() || "Draft"}) berhasil diperbarui.`
+    );
+    setUpdateDendaModal(null);
+    setTimeout(() => setNotice(null), 4000);
+  };
+
+  const handlePrintSuratDenda = (row) => {
+    if (!onOpenPreview || !row?.dendaRecord) return;
+    const { bill, dendaRecord, jatuhTempoDenda } = row;
+    onOpenPreview({
+      title: `Surat Tagihan Denda Keterlambatan — ${bill.namaMitra}`,
+      subtitle: `${dendaRecord.noSuratDenda || "Draft Surat Denda"} • Ref: ${bill.noSurat}`,
+      type: "surat",
+      fileName: `Tagihan_Denda_AuthDigital_${bill.namaMitra}_${bill.periode.replace(/\s+/g, "_")}.pdf`,
+      content: {
+        noSurat: dendaRecord.noSuratDenda || "(Belum Bernomor)",
+        tujuan: `Direksi / Pimpinan Divisi Kemitraan — ${bill.namaMitra}`,
+        periode: dendaRecord.perihal || `Denda Keterlambatan Pembayaran Imbal Jasa — ${bill.periode}`,
+        cutoff: jatuhTempoDenda ? formatTglShort(jatuhTempoDenda) : "14 Hari Kerja setelah surat diterima",
+        tanggal: dendaRecord.tglSuratDenda ? formatTglShort(dendaRecord.tglSuratDenda) : "—",
+        items: [
+          {
+            jenis: `Referensi Tagihan Pokok (${bill.noSurat || "—"})`,
+            peserta: `Jatuh Tempo: ${formatTglShort(bill.jatuhTempo)}`,
+            nominal: fmt(bill.totalTagihan)
+          },
+          {
+            jenis: `Tanggal Setoran Pokok Diterima`,
+            peserta: formatTglShort(bill.tglSetoran),
+            nominal: `Terlambat ${bill.hariTerlambat} Hari`
+          },
+          {
+            jenis: `Formula Denda (Total Tagihan × BI Rate ${biRate}% × ${bill.hariTerlambat}/365)`,
+            peserta: `${bill.hariTerlambat} Hari`,
+            nominal: fmt(bill.denda)
+          }
+        ],
+        totalNominal: fmt(bill.denda)
       }
     });
   };
@@ -1383,7 +1595,29 @@ export const AuthDigitalWorkflow = ({
                           {row.denda > 0 ? fmt(row.denda) : "Rp 0"}
                         </td>
                         <td style={{ padding: "10px 14px", textAlign: "right" }}>
-                          <div style={{ display: "inline-flex", gap: 6 }}>
+                          <div style={{ display: "inline-flex", gap: 6, flexWrap: "nowrap" }}>
+                            {row.status === "Terlambat" && (() => {
+                              const existingDenda = dendaList.find((d) => d.tagihanId === row.id);
+                              return existingDenda ? (
+                                <Btn
+                                  size="xs"
+                                  variant="outline"
+                                  onClick={() => setSubTab("monitoring_denda")}
+                                  title="Surat tagihan denda sudah terbit — lihat di Monitoring Denda"
+                                >
+                                  <CheckCircle2 size={12} color="#059669" /> Denda Terbit
+                                </Btn>
+                              ) : (
+                                <Btn
+                                  size="xs"
+                                  variant="primary"
+                                  onClick={() => handleOpenDendaModal(row)}
+                                  title="Terbitkan Surat Tagihan Denda Keterlambatan"
+                                >
+                                  <FileText size={12} /> Buat Surat Denda
+                                </Btn>
+                              );
+                            })()}
                             <Btn size="xs" variant="outline" onClick={() => handleOpenUpdateDate(row)}>
                               <Edit3 size={12} /> Update
                             </Btn>
@@ -1409,6 +1643,330 @@ export const AuthDigitalWorkflow = ({
                       <td></td>
                     </tr>
                   </tfoot>
+                </table>
+              </div>
+            )}
+          </div>
+        </>
+      )}
+
+      {/* =====================================================================
+          OUTPUT 3: MONITORING DENDA KETERLAMBATAN AUTH DIGITAL
+         ===================================================================== */}
+      {subTab === "monitoring_denda" && (
+        <>
+          {/* KPI Summary Strip */}
+          <div
+            style={{
+              display: "grid",
+              gridTemplateColumns: "repeat(auto-fit, minmax(210px, 1fr))",
+              gap: 12
+            }}
+          >
+            <div style={{ background: COLORS.white, border: `1px solid ${COLORS.gray200}`, borderRadius: 12, padding: "14px 16px" }}>
+              <div style={{ fontSize: 11.5, color: COLORS.gray500, fontWeight: 600 }}>Surat Denda Terbit ({currentTWData.periodeShort})</div>
+              <div style={{ fontSize: 20, fontWeight: 800, color: COLORS.gray900, marginTop: 4 }}>
+                {monitoringDendaRows.length} Surat
+              </div>
+              <div style={{ fontSize: 11, color: "#DC2626", marginTop: 2 }}>
+                Total Denda: {fmt(monitoringDendaRows.reduce((a, b) => a + b.dendaRecord.nominalDenda, 0))}
+              </div>
+            </div>
+
+            <div style={{ background: COLORS.white, border: `1px solid ${COLORS.gray200}`, borderRadius: 12, padding: "14px 16px" }}>
+              <div style={{ fontSize: 11.5, color: COLORS.gray500, fontWeight: 600 }}>Menunggu Berkas</div>
+              <div style={{ fontSize: 20, fontWeight: 800, color: "#475569", marginTop: 4 }}>
+                {monitoringDendaRows.filter((r) => r.statusDenda === "Menunggu Berkas").length} Surat
+              </div>
+              <div style={{ fontSize: 11, color: COLORS.gray500, marginTop: 2 }}>
+                Belum diterima mitra
+              </div>
+            </div>
+
+            <div style={{ background: COLORS.white, border: `1px solid ${COLORS.gray200}`, borderRadius: 12, padding: "14px 16px" }}>
+              <div style={{ fontSize: 11.5, color: COLORS.gray500, fontWeight: 600 }}>Belum Dibayar</div>
+              <div style={{ fontSize: 20, fontWeight: 800, color: "#DC2626", marginTop: 4 }}>
+                {monitoringDendaRows.filter((r) => r.statusDenda === "Belum Dibayar").length} Surat
+              </div>
+              <div style={{ fontSize: 11, color: COLORS.gray500, marginTop: 2 }}>
+                BI Rate acuan: {biRate.toFixed(2)}% p.a.
+              </div>
+            </div>
+
+            <div style={{ background: COLORS.white, border: `1px solid ${COLORS.gray200}`, borderRadius: 12, padding: "14px 16px" }}>
+              <div style={{ fontSize: 11.5, color: COLORS.gray500, fontWeight: 600 }}>Denda Lunas</div>
+              <div style={{ fontSize: 20, fontWeight: 800, color: "#059669", marginTop: 4 }}>
+                {monitoringDendaRows.filter((r) => r.statusDenda === "Denda Lunas").length} Mitra
+              </div>
+              <div style={{ fontSize: 11, color: COLORS.gray500, marginTop: 2 }}>
+                Setoran denda sudah diterima
+              </div>
+            </div>
+          </div>
+
+          <div
+            style={{
+              background: COLORS.white,
+              borderRadius: 12,
+              border: `1px solid ${COLORS.gray200}`,
+              overflow: "hidden"
+            }}
+          >
+            {/* Filter Toolbar */}
+            <div
+              style={{
+                padding: "12px 16px",
+                background: "#F8FAFC",
+                borderBottom: `1px solid ${COLORS.gray200}`,
+                display: "flex",
+                justifyContent: "space-between",
+                alignItems: "center",
+                flexWrap: "wrap",
+                gap: 10
+              }}
+            >
+              <div style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
+                <select
+                  value={selectedYear}
+                  onChange={(e) => setSelectedYear(e.target.value)}
+                  style={{
+                    padding: "6px 10px",
+                    borderRadius: 7,
+                    border: `1px solid ${COLORS.gray200}`,
+                    background: COLORS.white,
+                    fontSize: 12,
+                    fontWeight: 600,
+                    color: COLORS.gray800
+                  }}
+                >
+                  <option value="2026">Tahun 2026</option>
+                  <option value="2025">Tahun 2025</option>
+                </select>
+
+                <select
+                  value={selectedTW}
+                  onChange={(e) => setSelectedTW(e.target.value)}
+                  style={{
+                    padding: "6px 10px",
+                    borderRadius: 7,
+                    border: `1px solid ${COLORS.gray200}`,
+                    background: COLORS.white,
+                    fontSize: 12,
+                    fontWeight: 600,
+                    color: COLORS.gray800
+                  }}
+                >
+                  <option value="TW1">TW I (Jan–Mar)</option>
+                  <option value="TW2">TW II (Apr–Jun)</option>
+                </select>
+
+                <select
+                  value={filterStatusDenda}
+                  onChange={(e) => setFilterStatusDenda(e.target.value)}
+                  style={{
+                    padding: "6px 10px",
+                    borderRadius: 7,
+                    border: `1px solid ${COLORS.gray200}`,
+                    background: COLORS.white,
+                    fontSize: 12,
+                    fontWeight: 600,
+                    color: COLORS.gray800
+                  }}
+                >
+                  <option value="Semua">Status Denda: Semua</option>
+                  <option value="Menunggu Berkas">Menunggu Berkas</option>
+                  <option value="Belum Dibayar">Belum Dibayar</option>
+                  <option value="Denda Lunas">Denda Lunas</option>
+                </select>
+              </div>
+
+              <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
+                <div style={{ position: "relative", minWidth: 200 }}>
+                  <Search size={13} color={COLORS.gray400} style={{ position: "absolute", left: 10, top: 9 }} />
+                  <input
+                    type="text"
+                    placeholder="Cari mitra atau no. surat..."
+                    value={searchQuery}
+                    onChange={(e) => setSearchQuery(e.target.value)}
+                    style={{
+                      padding: "6px 10px 6px 30px",
+                      borderRadius: 7,
+                      border: `1px solid ${COLORS.gray200}`,
+                      fontSize: 12,
+                      width: "100%",
+                      outline: "none"
+                    }}
+                  />
+                </div>
+                <Btn size="sm" variant="outline" onClick={() => setSubTab("rekap_tagihan")}>
+                  <FileText size={13} /> Lihat Tagihan Pokok
+                </Btn>
+              </div>
+            </div>
+
+            {filteredDendaRows.length === 0 ? (
+              <div style={{ padding: 36, textAlign: "center", color: COLORS.gray500, fontSize: 13 }}>
+                Belum ada surat tagihan denda yang diterbitkan untuk periode {currentTWData.periodeShort}. Silakan terbitkan surat denda dari menu <b>Tagihan Imbal Jasa</b> pada tagihan yang terlambat.
+              </div>
+            ) : (
+              <div style={{ overflowX: "auto" }}>
+                <table style={{ width: "100%", borderCollapse: "collapse", fontSize: 12, whiteSpace: "nowrap" }}>
+                  <thead>
+                    <tr style={{ background: "#F8FAFC", color: COLORS.gray500, fontSize: 11 }}>
+                      <th style={{ padding: "10px 12px", textAlign: "center", borderBottom: `1px solid ${COLORS.gray200}` }}>No</th>
+                      <th style={{ padding: "10px 14px", textAlign: "left", borderBottom: `1px solid ${COLORS.gray200}` }}>Mitra Bayar</th>
+                      <th style={{ padding: "10px 12px", textAlign: "left", borderBottom: `1px solid ${COLORS.gray200}` }}>Ref. Surat Pokok</th>
+                      <th style={{ padding: "10px 12px", textAlign: "left", borderBottom: `1px solid ${COLORS.gray200}` }}>Jatuh Tempo → Tgl Setor Pokok</th>
+                      <th style={{ padding: "10px 10px", textAlign: "center", borderBottom: `1px solid ${COLORS.gray200}` }}>Telat</th>
+                      <th style={{ padding: "10px 12px", textAlign: "right", borderBottom: `1px solid ${COLORS.gray200}` }}>Nominal Denda</th>
+                      <th style={{ padding: "10px 12px", textAlign: "left", borderBottom: `1px solid ${COLORS.gray200}` }}>No. &amp; Tgl Surat Denda</th>
+                      <th style={{ padding: "10px 12px", textAlign: "left", borderBottom: `1px solid ${COLORS.gray200}` }}>Tgl Diterima Mitra</th>
+                      <th style={{ padding: "10px 12px", textAlign: "left", borderBottom: `1px solid ${COLORS.gray200}` }}>Jatuh Tempo Denda</th>
+                      <th style={{ padding: "10px 12px", textAlign: "left", borderBottom: `1px solid ${COLORS.gray200}` }}>Tgl Setor Denda</th>
+                      <th style={{ padding: "10px 12px", textAlign: "center", borderBottom: `1px solid ${COLORS.gray200}` }}>Status</th>
+                      <th style={{ padding: "10px 14px", textAlign: "right", borderBottom: `1px solid ${COLORS.gray200}` }}>Aksi</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {filteredDendaRows.map((row) => {
+                      const { bill, dendaRecord, jatuhTempoDenda, statusDenda } = row;
+                      return (
+                        <tr key={bill.id} style={{ borderBottom: `1px solid ${COLORS.gray100}` }}>
+                          <td style={{ padding: "10px 12px", textAlign: "center", color: COLORS.gray500 }}>{row.no}</td>
+                          <td style={{ padding: "10px 14px", fontWeight: 700, color: COLORS.gray900 }}>{bill.namaMitra}</td>
+                          <td style={{ padding: "10px 12px" }}>
+                            <div style={{ fontFamily: "monospace", fontSize: 11.5, fontWeight: 600, color: COLORS.gray700 }}>
+                              {bill.noSurat || "—"}
+                            </div>
+                            <div style={{ fontSize: 10.5, color: COLORS.gray500 }}>Pokok: {fmt(bill.totalTagihan)}</div>
+                          </td>
+                          <td style={{ padding: "10px 12px", fontSize: 11.5 }}>
+                            <span style={{ color: "#D97706", fontWeight: 600 }}>{formatTglShort(bill.jatuhTempo)}</span>
+                            <span style={{ color: COLORS.gray400, margin: "0 4px" }}>→</span>
+                            <span style={{ color: "#059669", fontWeight: 600 }}>{formatTglShort(bill.tglSetoran)}</span>
+                          </td>
+                          <td style={{ padding: "10px 10px", textAlign: "center", fontWeight: 700, color: "#DC2626" }}>
+                            {bill.hariTerlambat} Hari
+                          </td>
+                          <td style={{ padding: "10px 12px", textAlign: "right", fontFamily: "monospace", fontWeight: 800, color: "#DC2626" }}>
+                            {fmt(bill.denda)}
+                          </td>
+                          <td style={{ padding: "10px 12px" }}>
+                            {dendaRecord ? (
+                              <button
+                                type="button"
+                                onClick={() => handleOpenUpdateDenda(row)}
+                                style={{
+                                  border: "1px dashed #CBD5E1",
+                                  background: dendaRecord.noSuratDenda ? "#F8FAFC" : "#FFFBEB",
+                                  borderRadius: 5,
+                                  padding: "3px 8px",
+                                  textAlign: "left",
+                                  cursor: "pointer"
+                                }}
+                              >
+                                {dendaRecord.noSuratDenda ? (
+                                  <>
+                                    <div style={{ fontFamily: "monospace", fontWeight: 600, color: "#1D4ED8", fontSize: 11.5 }}>{dendaRecord.noSuratDenda}</div>
+                                    <div style={{ fontSize: 10.5, color: COLORS.gray500 }}>{dendaRecord.tglSuratDenda ? formatTglShort(dendaRecord.tglSuratDenda) : "Isi Tgl Surat"}</div>
+                                  </>
+                                ) : (
+                                  <span style={{ fontSize: 11.5, fontWeight: 600, color: "#B45309" }}>+ Isi No. &amp; Tgl Surat</span>
+                                )}
+                              </button>
+                            ) : (
+                              <span style={{ color: COLORS.gray400, fontSize: 11.5 }}>Belum diterbitkan</span>
+                            )}
+                          </td>
+                          <td style={{ padding: "10px 12px" }}>
+                            {dendaRecord ? (
+                              <button
+                                type="button"
+                                onClick={() => handleOpenUpdateDenda(row)}
+                                style={{
+                                  border: "1px dashed #CBD5E1",
+                                  background: "#F8FAFC",
+                                  borderRadius: 5,
+                                  padding: "3px 8px",
+                                  fontSize: 11.5,
+                                  fontWeight: 600,
+                                  color: dendaRecord.tglDiterimaBerkas ? COLORS.gray800 : "#B45309",
+                                  cursor: "pointer"
+                                }}
+                              >
+                                {dendaRecord.tglDiterimaBerkas ? formatTglShort(dendaRecord.tglDiterimaBerkas) : "+ Isi Tgl Berkas"}
+                              </button>
+                            ) : (
+                              <span style={{ color: COLORS.gray400 }}>—</span>
+                            )}
+                          </td>
+                          <td style={{ padding: "10px 12px", fontWeight: 600, color: "#D97706" }}>
+                            {jatuhTempoDenda ? formatTglShort(jatuhTempoDenda) : "—"}
+                          </td>
+                          <td style={{ padding: "10px 12px" }}>
+                            {dendaRecord ? (
+                              <button
+                                type="button"
+                                onClick={() => handleOpenUpdateDenda(row)}
+                                style={{
+                                  border: "1px dashed #CBD5E1",
+                                  background: dendaRecord.tglSetoranDenda ? "#ECFDF5" : "#FEF2F2",
+                                  borderRadius: 5,
+                                  padding: "3px 8px",
+                                  fontSize: 11.5,
+                                  fontWeight: 600,
+                                  color: dendaRecord.tglSetoranDenda ? "#047857" : "#DC2626",
+                                  cursor: "pointer"
+                                }}
+                              >
+                                {dendaRecord.tglSetoranDenda ? formatTglShort(dendaRecord.tglSetoranDenda) : "+ Isi Tgl Setor"}
+                              </button>
+                            ) : (
+                              <span style={{ color: COLORS.gray400 }}>—</span>
+                            )}
+                          </td>
+                          <td style={{ padding: "10px 12px", textAlign: "center" }}>
+                            <span
+                              style={{
+                                fontSize: 11,
+                                fontWeight: 700,
+                                padding: "3px 8px",
+                                borderRadius: 12,
+                                background:
+                                  statusDenda === "Denda Lunas"
+                                    ? "#ECFDF5"
+                                    : statusDenda === "Siap Ditagih Denda"
+                                    ? "#FEF3C7"
+                                    : statusDenda === "Belum Dibayar"
+                                    ? "#FEE2E2"
+                                    : "#F1F5F9",
+                                color:
+                                  statusDenda === "Denda Lunas"
+                                    ? "#047857"
+                                    : statusDenda === "Siap Ditagih Denda"
+                                    ? "#B45309"
+                                    : statusDenda === "Belum Dibayar"
+                                    ? "#DC2626"
+                                    : "#475569"
+                              }}
+                            >
+                              {statusDenda}
+                            </span>
+                          </td>
+                          <td style={{ padding: "10px 14px", textAlign: "right" }}>
+                            <div style={{ display: "inline-flex", gap: 6 }}>
+                              <Btn size="xs" variant="outline" onClick={() => handleOpenUpdateDenda(row)}>
+                                <Edit3 size={12} /> Update
+                              </Btn>
+                              <Btn size="xs" variant="outline" onClick={() => handlePrintSuratDenda(row)}>
+                                <Eye size={12} /> Surat
+                              </Btn>
+                            </div>
+                          </td>
+                        </tr>
+                      );
+                    })}
+                  </tbody>
                 </table>
               </div>
             )}
@@ -1766,6 +2324,307 @@ export const AuthDigitalWorkflow = ({
 
               <div style={{ display: "flex", justifyContent: "flex-end", gap: 8, marginTop: 4 }}>
                 <Btn type="button" variant="ghost" size="sm" onClick={() => setUpdateDateModal(null)}>
+                  Batal
+                </Btn>
+                <Btn type="submit" variant="primary" size="sm">
+                  <CheckCircle2 size={13} /> Simpan Perubahan
+                </Btn>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {/* =====================================================================
+          MODAL 2B: FORM BUAT SURAT TAGIHAN DENDA KETERLAMBATAN
+         ===================================================================== */}
+      {dendaModal && (
+        <div
+          style={{
+            position: "fixed",
+            inset: 0,
+            background: "rgba(15, 23, 42, 0.55)",
+            backdropFilter: "blur(3px)",
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "center",
+            zIndex: 9999,
+            padding: 20
+          }}
+          onClick={() => setDendaModal(null)}
+        >
+          <div
+            style={{
+              background: COLORS.white,
+              borderRadius: 14,
+              maxWidth: 540,
+              width: "100%",
+              overflow: "hidden",
+              boxShadow: "0 20px 25px -5px rgba(0,0,0,0.2)"
+            }}
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div
+              style={{
+                padding: "16px 20px",
+                background: "#991B1B",
+                color: COLORS.white,
+                display: "flex",
+                justifyContent: "space-between",
+                alignItems: "center"
+              }}
+            >
+              <div>
+                <div style={{ fontSize: 15, fontWeight: 800 }}>Buat Surat Tagihan Denda Keterlambatan</div>
+                <div style={{ fontSize: 12, opacity: 0.85 }}>
+                  {dendaModal.namaMitra} • Ref: {dendaModal.noSurat || "—"} ({dendaModal.periode})
+                </div>
+              </div>
+              <button
+                onClick={() => setDendaModal(null)}
+                style={{ border: "none", background: "rgba(255,255,255,0.15)", color: "#FFF", borderRadius: 6, width: 28, height: 28, cursor: "pointer" }}
+              >
+                <X size={16} />
+              </button>
+            </div>
+
+            <form onSubmit={handleSubmitDenda} style={{ padding: 20, display: "flex", flexDirection: "column", gap: 14, maxHeight: "78vh", overflowY: "auto" }}>
+              {/* Ringkasan Otomatis dari Tagihan Pokok */}
+              <div style={{ background: "#FEF2F2", border: "1px solid #FECACA", borderRadius: 10, padding: 12, fontSize: 12 }}>
+                <div style={{ fontWeight: 700, color: "#991B1B", marginBottom: 6 }}>
+                  Ringkasan Perhitungan Denda (Otomatis dari Tagihan Pokok):
+                </div>
+                <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 5 }}>
+                  <span style={{ color: COLORS.gray600 }}>Total Tagihan Pokok:</span>
+                  <span style={{ textAlign: "right", fontWeight: 700 }}>{fmt(dendaModal.totalTagihan)}</span>
+                  <span style={{ color: COLORS.gray600 }}>Jatuh Tempo → Tgl Setor Pokok:</span>
+                  <span style={{ textAlign: "right", fontWeight: 600 }}>
+                    {formatTglShort(dendaModal.jatuhTempo)} → {formatTglShort(dendaModal.tglSetoran)}
+                  </span>
+                  <span style={{ color: COLORS.gray600 }}>Lama Keterlambatan:</span>
+                  <span style={{ textAlign: "right", fontWeight: 700, color: "#DC2626" }}>{dendaModal.hariTerlambat} Hari</span>
+                  <span style={{ color: COLORS.gray600 }}>BI Rate Acuan:</span>
+                  <span style={{ textAlign: "right", fontWeight: 600 }}>{biRate.toFixed(2)}% p.a.</span>
+                  <span style={{ color: "#991B1B", fontWeight: 700 }}>Nominal Denda Final:</span>
+                  <span style={{ textAlign: "right", fontWeight: 800, color: "#991B1B", fontSize: 13 }}>{fmt(dendaModal.denda)}</span>
+                </div>
+              </div>
+
+              {/* Field Perihal */}
+              <div>
+                <label style={{ display: "block", fontSize: 12, fontWeight: 700, color: COLORS.gray700, marginBottom: 4 }}>
+                  Perihal
+                </label>
+                <textarea
+                  rows={2}
+                  required
+                  value={dendaForm.perihal}
+                  onChange={(e) => setDendaForm({ ...dendaForm, perihal: e.target.value })}
+                  placeholder="Isi perihal surat tagihan denda..."
+                  style={{ width: "100%", padding: "8px 10px", borderRadius: 7, border: `1px solid ${COLORS.gray300}`, fontSize: 12.5, fontFamily: "inherit", resize: "vertical", boxSizing: "border-box" }}
+                />
+              </div>
+
+              {/* Field Lampiran */}
+              <div>
+                <label style={{ display: "block", fontSize: 12, fontWeight: 700, color: COLORS.gray700, marginBottom: 4 }}>
+                  Lampiran
+                </label>
+                <input
+                  type="text"
+                  required
+                  value={dendaForm.lampiran}
+                  onChange={(e) => setDendaForm({ ...dendaForm, lampiran: e.target.value })}
+                  placeholder="Contoh: 1 (Satu) Berkas Rincian Perhitungan Denda Keterlambatan"
+                  style={{ width: "100%", padding: "8px 10px", borderRadius: 7, border: `1px solid ${COLORS.gray300}`, fontSize: 12.5, boxSizing: "border-box" }}
+                />
+              </div>
+
+              {/* Section Tanda Tangan Pejabat */}
+              <div
+                style={{
+                  border: `1px solid ${COLORS.gray200}`,
+                  borderRadius: 10,
+                  padding: 14,
+                  background: "#F8FAFC",
+                  display: "flex",
+                  flexDirection: "column",
+                  gap: 10
+                }}
+              >
+                <div style={{ fontSize: 12, fontWeight: 800, color: "#1E3A8A", textTransform: "uppercase", letterSpacing: "0.3px" }}>
+                  Tanda Tangan Pejabat
+                </div>
+                <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10 }}>
+                  <div>
+                    <label style={{ display: "block", fontSize: 11.5, fontWeight: 700, color: COLORS.gray700, marginBottom: 4 }}>
+                      Nama Pejabat
+                    </label>
+                    <input
+                      type="text"
+                      required
+                      value={dendaForm.pejabat}
+                      onChange={(e) => setDendaForm({ ...dendaForm, pejabat: e.target.value })}
+                      style={{ width: "100%", padding: "7px 10px", borderRadius: 6, border: `1px solid ${COLORS.gray300}`, fontSize: 12, boxSizing: "border-box" }}
+                    />
+                  </div>
+                  <div>
+                    <label style={{ display: "block", fontSize: 11.5, fontWeight: 700, color: COLORS.gray700, marginBottom: 4 }}>
+                      NPP / NIP
+                    </label>
+                    <input
+                      type="text"
+                      value={dendaForm.nppPejabat}
+                      onChange={(e) => setDendaForm({ ...dendaForm, nppPejabat: e.target.value })}
+                      style={{ width: "100%", padding: "7px 10px", borderRadius: 6, border: `1px solid ${COLORS.gray300}`, fontSize: 12, fontFamily: "monospace", boxSizing: "border-box" }}
+                    />
+                  </div>
+                </div>
+                <div>
+                  <label style={{ display: "block", fontSize: 11.5, fontWeight: 700, color: COLORS.gray700, marginBottom: 4 }}>
+                    Jabatan Pejabat
+                  </label>
+                  <input
+                    type="text"
+                    required
+                    value={dendaForm.jabatan}
+                    onChange={(e) => setDendaForm({ ...dendaForm, jabatan: e.target.value })}
+                    style={{ width: "100%", padding: "7px 10px", borderRadius: 6, border: `1px solid ${COLORS.gray300}`, fontSize: 12, boxSizing: "border-box" }}
+                  />
+                </div>
+              </div>
+
+              <div style={{ display: "flex", justifyContent: "flex-end", gap: 8, marginTop: 4 }}>
+                <Btn type="button" variant="ghost" size="sm" onClick={() => setDendaModal(null)}>
+                  Batal
+                </Btn>
+                <Btn type="submit" variant="primary" size="sm">
+                  <Send size={13} /> Terbitkan Surat Tagihan Denda
+                </Btn>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {/* =====================================================================
+          MODAL 2C: UPDATE MONITORING SURAT & SETORAN DENDA KETERLAMBATAN
+         ===================================================================== */}
+      {updateDendaModal && (
+        <div
+          style={{
+            position: "fixed",
+            inset: 0,
+            background: "rgba(15, 23, 42, 0.55)",
+            backdropFilter: "blur(3px)",
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "center",
+            zIndex: 9999,
+            padding: 20
+          }}
+          onClick={() => setUpdateDendaModal(null)}
+        >
+          <div
+            style={{
+              background: COLORS.white,
+              borderRadius: 14,
+              maxWidth: 480,
+              width: "100%",
+              overflow: "hidden",
+              boxShadow: "0 20px 25px -5px rgba(0,0,0,0.2)"
+            }}
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div
+              style={{
+                padding: "16px 20px",
+                background: "#0F172A",
+                color: COLORS.white,
+                display: "flex",
+                justifyContent: "space-between",
+                alignItems: "center"
+              }}
+            >
+              <div>
+                <div style={{ fontSize: 15, fontWeight: 800 }}>Update Monitoring Surat &amp; Setoran Denda</div>
+                <div style={{ fontSize: 12, opacity: 0.85 }}>
+                  {updateDendaModal.bill.namaMitra} • {updateDendaModal.dendaRecord?.noSuratDenda || "Belum Bernomor"}
+                </div>
+              </div>
+              <button
+                onClick={() => setUpdateDendaModal(null)}
+                style={{ border: "none", background: "rgba(255,255,255,0.15)", color: "#FFF", borderRadius: 6, width: 28, height: 28, cursor: "pointer" }}
+              >
+                <X size={16} />
+              </button>
+            </div>
+
+            <form onSubmit={handleSaveDendaDates} style={{ padding: 20, display: "flex", flexDirection: "column", gap: 14 }}>
+              <div style={{ display: "grid", gridTemplateColumns: "1.3fr 1fr", gap: 10 }}>
+                <div>
+                  <label style={{ display: "block", fontSize: 12, fontWeight: 700, color: COLORS.gray700, marginBottom: 4 }}>
+                    Nomor Surat Denda
+                  </label>
+                  <input
+                    type="text"
+                    placeholder={`Contoh: S-1202/KU05.05/N/VI/${selectedYear}`}
+                    value={dendaDateForm.noSuratDenda || ""}
+                    onChange={(e) => setDendaDateForm({ ...dendaDateForm, noSuratDenda: e.target.value })}
+                    style={{ width: "100%", padding: "8px 10px", borderRadius: 7, border: `1px solid ${COLORS.gray300}`, fontSize: 12, fontFamily: "monospace", boxSizing: "border-box" }}
+                  />
+                </div>
+                <div>
+                  <label style={{ display: "block", fontSize: 12, fontWeight: 700, color: COLORS.gray700, marginBottom: 4 }}>
+                    Tanggal Surat Denda
+                  </label>
+                  <input
+                    type="date"
+                    value={dendaDateForm.tglSuratDenda || ""}
+                    onChange={(e) => setDendaDateForm({ ...dendaDateForm, tglSuratDenda: e.target.value })}
+                    style={{ width: "100%", padding: "8px 10px", borderRadius: 7, border: `1px solid ${COLORS.gray300}`, fontSize: 12, boxSizing: "border-box" }}
+                  />
+                </div>
+              </div>
+
+              <div>
+                <label style={{ display: "block", fontSize: 12, fontWeight: 700, color: COLORS.gray700, marginBottom: 4 }}>
+                  Tanggal Penerimaan Surat Denda oleh Mitra
+                </label>
+                <input
+                  type="date"
+                  value={dendaDateForm.tglDiterimaBerkas}
+                  onChange={(e) => setDendaDateForm({ ...dendaDateForm, tglDiterimaBerkas: e.target.value })}
+                  style={{ width: "100%", padding: "8px 10px", borderRadius: 7, border: `1px solid ${COLORS.gray300}`, fontSize: 12.5, boxSizing: "border-box" }}
+                />
+                {dendaDateForm.tglDiterimaBerkas && (
+                  <div style={{ fontSize: 11.5, color: "#D97706", fontWeight: 600, marginTop: 4 }}>
+                    Jatuh Tempo Denda (14 Hari Kerja): <b>{formatTglShort(addWorkDaysISO(dendaDateForm.tglDiterimaBerkas, 14))}</b>
+                  </div>
+                )}
+              </div>
+
+              <div>
+                <label style={{ display: "block", fontSize: 12, fontWeight: 700, color: COLORS.gray700, marginBottom: 4 }}>
+                  Tanggal Setoran Denda Diterima ASABRI
+                </label>
+                <div style={{ display: "flex", gap: 8 }}>
+                  <input
+                    type="date"
+                    value={dendaDateForm.tglSetoranDenda}
+                    onChange={(e) => setDendaDateForm({ ...dendaDateForm, tglSetoranDenda: e.target.value })}
+                    style={{ flex: 1, padding: "8px 10px", borderRadius: 7, border: `1px solid ${COLORS.gray300}`, fontSize: 12.5 }}
+                  />
+                  {dendaDateForm.tglSetoranDenda && (
+                    <Btn type="button" size="sm" variant="ghost" onClick={() => setDendaDateForm({ ...dendaDateForm, tglSetoranDenda: "" })}>
+                      Kosongkan
+                    </Btn>
+                  )}
+                </div>
+              </div>
+
+              <div style={{ display: "flex", justifyContent: "flex-end", gap: 8, marginTop: 4 }}>
+                <Btn type="button" variant="ghost" size="sm" onClick={() => setUpdateDendaModal(null)}>
                   Batal
                 </Btn>
                 <Btn type="submit" variant="primary" size="sm">

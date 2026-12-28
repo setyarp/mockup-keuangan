@@ -39,21 +39,23 @@ import {
 } from "../components/common";
 
 export const TaspenImbalJasa = () => {
-  // Hanya 2 Tab Utama: "tpb" vs "tds" (Sesuai Permintaan User)
-  const [activeTab, setActiveTab] = useState("tpb"); // "tpb" | "tds"
+  // Tab Level 1: "tpb" | "tds"
+  const [activeTab, setActiveTab] = useState("tpb");
+  // Tab Level 2 (di masing-masing TPB & TDS): "peserta" | "tagihan"
+  const [subTab, setSubTab] = useState("peserta");
 
   // Filter & Search States
-  const [filterBulan, setFilterBulan] = useState("Semua");
+  const BULAN_PERIODE_LIST = ["Mei 2026", "Juni 2026", "Juli 2026"];
+  const [filterBulan, setFilterBulan] = useState("Juni 2026"); // wajib per 1 periode bulan
+  const [periodeTagihan, setPeriodeTagihan] = useState("Juni 2026"); // wajib 1 bulan untuk tab Tagihan
   const [filterStatus, setFilterStatus] = useState("Semua");
   const [searchQuery, setSearchQuery] = useState("");
 
   const isFilterActive =
-    filterBulan !== "Semua" ||
     filterStatus !== "Semua" ||
     searchQuery.trim() !== "";
 
   const handleResetFilter = () => {
-    setFilterBulan("Semua");
     setFilterStatus("Semua");
     setSearchQuery("");
   };
@@ -69,6 +71,50 @@ export const TaspenImbalJasa = () => {
   const [detailModal, setDetailModal] = useState(null);
   const [preview, setPreview] = useState(null);
   const [tambahModal, setTambahModal] = useState(false);
+
+  // State Tagihan Bulanan yang Sudah Diterbitkan (sumber dari List Peserta Polis)
+  const [issuedMonthlyBills, setIssuedMonthlyBills] = useState([
+    {
+      id: "TL-BILL-TPB-202605",
+      program: "tpb",
+      bulan: "Mei 2026",
+      noSurat: "S-2101/KU05.05/N/VI/2026",
+      tglSurat: "2026-06-02",
+      perihal: "Tagihan Imbal Jasa Program TPB Taspen Life Periode Mei 2026",
+      lampiran: "1 (Satu) Berkas Daftar Peserta Terdaftar Polis Mei 2026",
+      pejabat: "HELMI I. SATRIYONO",
+      jabatan: "DIREKTUR KEUANGAN DAN MANAJEMEN RISIKO",
+      nppPejabat: "NPP. 1974081201",
+      tanggalTerima: "15 Jun 2026",
+      status: "Diterima",
+    },
+    {
+      id: "TL-BILL-TDS-202605",
+      program: "tds",
+      bulan: "Mei 2026",
+      noSurat: "S-2102/KU05.05/N/VI/2026",
+      tglSurat: "2026-06-02",
+      perihal: "Tagihan Imbal Jasa Program TDS Taspen Life Periode Mei 2026",
+      lampiran: "1 (Satu) Berkas Daftar Peserta Terdaftar Polis Mei 2026",
+      pejabat: "HELMI I. SATRIYONO",
+      jabatan: "DIREKTUR KEUANGAN DAN MANAJEMEN RISIKO",
+      nppPejabat: "NPP. 1974081201",
+      tanggalTerima: "10 Jun 2026",
+      status: "Diterima",
+    },
+  ]);
+
+  // State Modal Buat Surat Tagihan Bulanan (dari List Peserta Polis)
+  const [billingModalOpen, setBillingModalOpen] = useState(false);
+  const [billingForm, setBillingForm] = useState({
+    bulan: "Juni 2026",
+    perihal: "",
+    lampiran: "",
+    pejabat: "HELMI I. SATRIYONO",
+    jabatan: "DIREKTUR KEUANGAN DAN MANAJEMEN RISIKO",
+    nppPejabat: "NPP. 1974081201",
+  });
+  const [notice, setNotice] = useState(null);
 
   // Helper Formatter
   const fmt = (n) =>
@@ -86,29 +132,29 @@ export const TaspenImbalJasa = () => {
     {
       id: "TPB-001",
       no: 1,
-      bulan: "Juni 2026",
+      bulan: "Mei 2026",
       peserta: "Letkol Bambang Suharto",
       ktpa: "KPA-0012847",
       nominalPremi: 7440000,
       noPolis: "TL-JKK-2026-00089",
-      tanggalPolis: "08 Mar 2026",
-      tanggalBayarPolis: "18 Mar 2026",
+      tanggalPolis: "08 Mei 2026",
+      tanggalBayarPolis: "18 Mei 2026",
       programSub: "TPB-JKK",
-      tanggalTerima: "15 Jul 2026",
+      tanggalTerima: "15 Jun 2026",
       status: "Diterima",
     },
     {
       id: "TPB-002",
       no: 2,
-      bulan: "Juni 2026",
+      bulan: "Mei 2026",
       peserta: "Penata Tk.I Siti Nurhaliza",
       ktpa: "KPA-0012848",
       nominalPremi: 6480000,
       noPolis: "TL-JKK-2026-00090",
-      tanggalPolis: "10 Apr 2026",
-      tanggalBayarPolis: "20 Apr 2026",
+      tanggalPolis: "10 Mei 2026",
+      tanggalBayarPolis: "20 Mei 2026",
       programSub: "TPB-JKK",
-      tanggalTerima: "15 Jul 2026",
+      tanggalTerima: "15 Jun 2026",
       status: "Diterima",
     },
     {
@@ -119,8 +165,8 @@ export const TaspenImbalJasa = () => {
       ktpa: "KPA-0012849",
       nominalPremi: 3720000,
       noPolis: "TL-JKM-2026-00034",
-      tanggalPolis: "12 Mei 2026",
-      tanggalBayarPolis: "20 Mei 2026",
+      tanggalPolis: "12 Jun 2026",
+      tanggalBayarPolis: "20 Jun 2026",
       programSub: "TPB-JKM",
       tanggalTerima: "18 Jul 2026",
       status: "Diterima",
@@ -156,13 +202,13 @@ export const TaspenImbalJasa = () => {
     {
       id: "TPB-006",
       no: 6,
-      bulan: "Juni 2026",
+      bulan: "Juli 2026",
       peserta: "Mayor Mar. Joko Prasetyo",
       ktpa: "KPA-0012855",
       nominalPremi: 4800000,
       noPolis: "TL-JKM-2026-00039",
-      tanggalPolis: "20 Jun 2026",
-      tanggalBayarPolis: "28 Jun 2026",
+      tanggalPolis: "05 Jul 2026",
+      tanggalBayarPolis: "14 Jul 2026",
       programSub: "TPB-JKM",
       tanggalTerima: "—",
       status: "Belum Diterima",
@@ -173,29 +219,29 @@ export const TaspenImbalJasa = () => {
     {
       id: "TDS-001",
       no: 1,
-      bulan: "Juni 2026",
+      bulan: "Mei 2026",
       peserta: "Serka Ahmad Fauzi",
       ktpa: "KPA-0012845",
       nominalPremi: 6000000,
       noPolis: "TL-TDS-2026-00145",
-      tanggalPolis: "05 Jan 2026",
-      tanggalBayarPolis: "15 Jan 2026",
+      tanggalPolis: "05 Mei 2026",
+      tanggalBayarPolis: "15 Mei 2026",
       programSub: "TDS-Pensiun",
-      tanggalTerima: "10 Jul 2026",
+      tanggalTerima: "10 Jun 2026",
       status: "Diterima",
     },
     {
       id: "TDS-002",
       no: 2,
-      bulan: "Juni 2026",
+      bulan: "Mei 2026",
       peserta: "Briptu Rina Marlina",
       ktpa: "KPA-0012846",
       nominalPremi: 6000000,
       noPolis: "TL-TDS-2026-00146",
-      tanggalPolis: "05 Feb 2026",
-      tanggalBayarPolis: "15 Feb 2026",
+      tanggalPolis: "09 Mei 2026",
+      tanggalBayarPolis: "19 Mei 2026",
       programSub: "TDS-Pensiun",
-      tanggalTerima: "10 Jul 2026",
+      tanggalTerima: "10 Jun 2026",
       status: "Diterima",
     },
     {
@@ -206,8 +252,8 @@ export const TaspenImbalJasa = () => {
       ktpa: "KPA-0012850",
       nominalPremi: 12000000,
       noPolis: "TL-TDS-2026-00147",
-      tanggalPolis: "10 Mar 2026",
-      tanggalBayarPolis: "20 Mar 2026",
+      tanggalPolis: "10 Jun 2026",
+      tanggalBayarPolis: "20 Jun 2026",
       programSub: "TDS-Pensiun",
       tanggalTerima: "12 Jul 2026",
       status: "Diterima",
@@ -220,8 +266,8 @@ export const TaspenImbalJasa = () => {
       ktpa: "KPA-0012852",
       nominalPremi: 6000000,
       noPolis: "TL-TDS-2026-00148",
-      tanggalPolis: "12 Apr 2026",
-      tanggalBayarPolis: "22 Apr 2026",
+      tanggalPolis: "12 Jun 2026",
+      tanggalBayarPolis: "22 Jun 2026",
       programSub: "TDS-Pensiun",
       tanggalTerima: "15 Jul 2026",
       status: "Diterima",
@@ -234,8 +280,8 @@ export const TaspenImbalJasa = () => {
       ktpa: "KPA-0012854",
       nominalPremi: 18000000,
       noPolis: "TL-TDS-2026-00149",
-      tanggalPolis: "15 Mei 2026",
-      tanggalBayarPolis: "25 Mei 2026",
+      tanggalPolis: "15 Jun 2026",
+      tanggalBayarPolis: "25 Jun 2026",
       programSub: "TDS-Pensiun",
       tanggalTerima: "—",
       status: "Belum Diterima",
@@ -243,13 +289,13 @@ export const TaspenImbalJasa = () => {
     {
       id: "TDS-006",
       no: 6,
-      bulan: "Juni 2026",
+      bulan: "Juli 2026",
       peserta: "Letda Kav. Supriyadi",
       ktpa: "KPA-0012856",
       nominalPremi: 6000000,
       noPolis: "TL-TDS-2026-00150",
-      tanggalPolis: "18 Jun 2026",
-      tanggalBayarPolis: "28 Jun 2026",
+      tanggalPolis: "08 Jul 2026",
+      tanggalBayarPolis: "18 Jul 2026",
       programSub: "TDS-Pensiun",
       tanggalTerima: "—",
       status: "Belum Diterima",
@@ -308,7 +354,139 @@ export const TaspenImbalJasa = () => {
     [rawTdsData, tarifTDS, ppnRate, pphRate]
   );
 
-  // Filtered Data Sesuai Tab Aktif
+  // Agregasi Tagihan Total Per Periode Bulan (hanya bulan yang sudah dibuatkan surat tagihannya)
+  const monthlyBillingRows = useMemo(() => {
+    const source = activeTab === "tpb" ? computedTpb : computedTds;
+    return issuedMonthlyBills
+      .filter((b) => b.program === activeTab)
+      .map((bill, idx) => {
+        const items = source.filter((r) => r.bulan === bill.bulan);
+        const totalPremi = items.reduce((a, b) => a + b.nominalPremi, 0);
+        const imbalJasa = items.reduce((a, b) => a + b.imbalJasa, 0);
+        const dpp = items.reduce((a, b) => a + b.dpp, 0);
+        const ppn = items.reduce((a, b) => a + b.ppn, 0);
+        const pph23 = items.reduce((a, b) => a + b.pph23, 0);
+        const jumlahTagihan = items.reduce((a, b) => a + b.jumlahTagihan, 0);
+        const imbalJasaDiterima = items.reduce((a, b) => a + b.imbalJasaDiterima, 0);
+
+        return {
+          ...bill,
+          no: idx + 1,
+          jumlahPolis: items.length,
+          items,
+          nominalPremi: totalPremi,
+          imbalJasa,
+          dpp,
+          ppn,
+          pph23,
+          jumlahTagihan,
+          imbalJasaDiterima,
+        };
+      })
+      .filter((m) => {
+        if (filterStatus !== "Semua" && m.status !== filterStatus) return false;
+        if (searchQuery.trim()) {
+          const q = searchQuery.toLowerCase();
+          return (
+            m.bulan.toLowerCase().includes(q) ||
+            (m.noSurat || "").toLowerCase().includes(q) ||
+            m.items.some(
+              (it) =>
+                it.peserta.toLowerCase().includes(q) ||
+                it.noPolis.toLowerCase().includes(q)
+            )
+          );
+        }
+        return true;
+      });
+  }, [activeTab, computedTpb, computedTds, issuedMonthlyBills, filterStatus, searchQuery]);
+
+  // Daftar bulan unik dari List Peserta Polis untuk dropdown Modal Buat Surat Tagihan
+  const availableMonthsForBilling = useMemo(() => {
+    const source = activeTab === "tpb" ? computedTpb : computedTds;
+    const uniqueBulan = Array.from(new Set(source.map((r) => r.bulan)));
+    return uniqueBulan.map((bulan) => {
+      const items = source.filter((r) => r.bulan === bulan);
+      const alreadyIssued = issuedMonthlyBills.some(
+        (b) => b.program === activeTab && b.bulan === bulan
+      );
+      return {
+        bulan,
+        jumlahPolis: items.length,
+        totalPremi: items.reduce((a, b) => a + b.nominalPremi, 0),
+        imbalJasa: items.reduce((a, b) => a + b.imbalJasa, 0),
+        dpp: items.reduce((a, b) => a + b.dpp, 0),
+        ppn: items.reduce((a, b) => a + b.ppn, 0),
+        pph23: items.reduce((a, b) => a + b.pph23, 0),
+        jumlahTagihan: items.reduce((a, b) => a + b.jumlahTagihan, 0),
+        imbalJasaDiterima: items.reduce((a, b) => a + b.imbalJasaDiterima, 0),
+        alreadyIssued,
+      };
+    });
+  }, [activeTab, computedTpb, computedTds, issuedMonthlyBills]);
+
+  const handleOpenBillingModal = (preferredBulan = null) => {
+    const unissued =
+      availableMonthsForBilling.find((m) => !m.alreadyIssued) ||
+      availableMonthsForBilling[0];
+    const targetBulan =
+      preferredBulan && preferredBulan !== "Semua"
+        ? preferredBulan
+        : unissued?.bulan || "Juni 2026";
+    setBillingForm({
+      bulan: targetBulan,
+      perihal: `Tagihan Imbal Jasa Program ${activeTab.toUpperCase()} Taspen Life Periode ${targetBulan}`,
+      lampiran: `1 (Satu) Berkas Daftar Peserta Terdaftar Polis ${targetBulan}`,
+      pejabat: "HELMI I. SATRIYONO",
+      jabatan: "DIREKTUR KEUANGAN DAN MANAJEMEN RISIKO",
+      nppPejabat: "NPP. 1974081201",
+    });
+    setBillingModalOpen(true);
+  };
+
+  const handleSubmitBilling = (e) => {
+    e.preventDefault();
+    const targetInfo = availableMonthsForBilling.find(
+      (m) => m.bulan === billingForm.bulan
+    );
+    if (!targetInfo || targetInfo.jumlahPolis === 0) return;
+
+    const already = issuedMonthlyBills.some(
+      (b) => b.program === activeTab && b.bulan === billingForm.bulan
+    );
+    if (already) {
+      setNotice(`Surat tagihan ${activeTab.toUpperCase()} periode ${billingForm.bulan} sudah pernah diterbitkan.`);
+      setBillingModalOpen(false);
+      setSubTab("tagihan");
+      setTimeout(() => setNotice(null), 5000);
+      return;
+    }
+
+    const newBill = {
+      id: `TL-BILL-${activeTab.toUpperCase()}-${Date.now().toString().slice(-4)}`,
+      program: activeTab,
+      bulan: billingForm.bulan,
+      noSurat: `S-${2103 + issuedMonthlyBills.length}/KU05.05/N/VII/2026`,
+      tglSurat: "2026-07-06",
+      perihal: billingForm.perihal,
+      lampiran: billingForm.lampiran,
+      pejabat: billingForm.pejabat,
+      jabatan: billingForm.jabatan,
+      nppPejabat: billingForm.nppPejabat,
+      tanggalTerima: "—",
+      status: "Belum Diterima",
+    };
+
+    setIssuedMonthlyBills((prev) => [...prev, newBill]);
+    setNotice(
+      `Surat Tagihan ${activeTab.toUpperCase()} periode ${billingForm.bulan} (${targetInfo.jumlahPolis} polis, ${fmt(targetInfo.jumlahTagihan)}) berhasil diterbitkan.`
+    );
+    setBillingModalOpen(false);
+    setSubTab("tagihan");
+    setTimeout(() => setNotice(null), 5000);
+  };
+
+  // Filtered Data Sesuai Tab Aktif (TPB/TDS) & Sub-Tab (Peserta vs Tagihan Per Bulan)
   const activeComputedList = useMemo(() => {
     const source = activeTab === "tpb" ? computedTpb : computedTds;
     return source.filter((row) => {
@@ -762,9 +940,6 @@ export const TaspenImbalJasa = () => {
               </div>
 
               <div style={{ display: "flex", justifyContent: "flex-end", gap: 10, marginTop: 20 }}>
-                <Btn variant="outline" onClick={() => handleCetakTagihan(detailModal)}>
-                  <FileText size={14} /> Cetak Nota Tagihan
-                </Btn>
                 <Btn variant="primary" onClick={() => setDetailModal(null)}>
                   Tutup
                 </Btn>
@@ -955,6 +1130,298 @@ export const TaspenImbalJasa = () => {
         </div>
       )}
 
+      {/* Modal Buat Surat Tagihan Imbal Jasa Bulanan (Sumber dari List Peserta Polis) */}
+      {billingModalOpen && (
+        <div
+          style={{
+            position: "fixed",
+            inset: 0,
+            background: "rgba(15,23,42,0.6)",
+            backdropFilter: "blur(4px)",
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "center",
+            zIndex: 1100,
+            padding: 16,
+          }}
+          onClick={() => setBillingModalOpen(false)}
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            style={{
+              background: COLORS.white,
+              borderRadius: 14,
+              width: 540,
+              maxWidth: "95vw",
+              maxHeight: "90vh",
+              overflowY: "auto",
+              boxShadow: "0 25px 50px -12px rgba(0,0,0,0.25)",
+              border: `1px solid ${COLORS.gray200}`,
+            }}
+          >
+            <div
+              style={{
+                padding: "16px 20px",
+                background: "#1E3A8A",
+                color: COLORS.white,
+                display: "flex",
+                justifyContent: "space-between",
+                alignItems: "center",
+              }}
+            >
+              <div>
+                <h3 style={{ margin: 0, fontSize: 15.5, fontWeight: 800 }}>
+                  Buat Surat Tagihan Imbal Jasa ({activeTab.toUpperCase()})
+                </h3>
+                <p style={{ margin: "2px 0 0", fontSize: 12, opacity: 0.85 }}>
+                  Sumber data otomatis dari List Peserta Terdaftar Polis per 1 periode bulan
+                </p>
+              </div>
+              <button
+                onClick={() => setBillingModalOpen(false)}
+                style={{
+                  background: "rgba(255,255,255,0.15)",
+                  border: "none",
+                  borderRadius: 6,
+                  width: 28,
+                  height: 28,
+                  cursor: "pointer",
+                  color: "#FFF",
+                  fontSize: 15,
+                }}
+              >
+                ✕
+              </button>
+            </div>
+
+            <form
+              onSubmit={handleSubmitBilling}
+              style={{ padding: 20, display: "flex", flexDirection: "column", gap: 14 }}
+            >
+              {(() => {
+                const activeMonth =
+                  availableMonthsForBilling.find((m) => m.bulan === billingForm.bulan) ||
+                  availableMonthsForBilling[0];
+                return (
+                  <>
+                    <div>
+                      <label style={{ fontSize: 12, fontWeight: 700, color: COLORS.gray700, display: "block", marginBottom: 4 }}>
+                        Pilih Periode Bulan (1 Bulan)
+                      </label>
+                      <select
+                        value={billingForm.bulan}
+                        onChange={(e) =>
+                          setBillingForm({
+                            ...billingForm,
+                            bulan: e.target.value,
+                            perihal: `Tagihan Imbal Jasa Program ${activeTab.toUpperCase()} Taspen Life Periode ${e.target.value}`,
+                            lampiran: `1 (Satu) Berkas Daftar Peserta Terdaftar Polis ${e.target.value}`,
+                          })
+                        }
+                        style={{
+                          width: "100%",
+                          padding: "8px 10px",
+                          borderRadius: 7,
+                          border: `1px solid ${COLORS.gray300}`,
+                          fontSize: 12.5,
+                          fontWeight: 600,
+                          background: COLORS.white,
+                        }}
+                      >
+                        {availableMonthsForBilling.map((m) => (
+                          <option key={m.bulan} value={m.bulan}>
+                            {m.bulan} — {m.jumlahPolis} Polis ({m.alreadyIssued ? "Sudah Terbit" : "Siap Ditagih"})
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+
+                    {activeMonth && (
+                      <div
+                        style={{
+                          background: "#F8FAFC",
+                          border: `1px solid ${COLORS.gray200}`,
+                          borderRadius: 10,
+                          padding: 12,
+                          fontSize: 12,
+                        }}
+                      >
+                        <div style={{ fontWeight: 700, color: COLORS.gray800, marginBottom: 6 }}>
+                          Ringkasan Tagihan Bulan {activeMonth.bulan} (Dari List Peserta Polis):
+                        </div>
+                        <div style={{ display: "grid", gridTemplateColumns: "1fr auto", rowGap: 4, columnGap: 12 }}>
+                          <span style={{ color: COLORS.gray500 }}>Jumlah Peserta / Polis:</span>
+                          <span style={{ fontWeight: 700, textAlign: "right" }}>{activeMonth.jumlahPolis} Polis</span>
+                          <span style={{ color: COLORS.gray500 }}>Total Nominal Premi:</span>
+                          <span style={{ fontWeight: 700, textAlign: "right" }}>{fmt(activeMonth.totalPremi)}</span>
+                          <span style={{ color: COLORS.gray500 }}>
+                            Imbal Jasa ({activeTab === "tpb" ? tarifTPB : tarifTDS}%):
+                          </span>
+                          <span style={{ fontWeight: 700, color: COLORS.blue, textAlign: "right" }}>
+                            {fmt(activeMonth.imbalJasa)}
+                          </span>
+                          <span style={{ color: COLORS.gray500 }}>PPN ({ppnRate}% × 11/12 DPP):</span>
+                          <span style={{ fontWeight: 600, color: "#4F46E5", textAlign: "right" }}>
+                            +{fmt(activeMonth.ppn)}
+                          </span>
+                          <span style={{ color: COLORS.gray500 }}>PPh 23 ({pphRate}%):</span>
+                          <span style={{ fontWeight: 600, color: COLORS.red, textAlign: "right" }}>
+                            -{fmt(activeMonth.pph23)}
+                          </span>
+                          <span style={{ fontWeight: 700, color: COLORS.gray900, borderTop: `1px solid ${COLORS.gray200}`, paddingTop: 4 }}>
+                            Jumlah Tagihan (Imbal Jasa + PPN):
+                          </span>
+                          <span style={{ fontWeight: 800, color: COLORS.gray900, textAlign: "right", borderTop: `1px solid ${COLORS.gray200}`, paddingTop: 4 }}>
+                            {fmt(activeMonth.jumlahTagihan)}
+                          </span>
+                          <span style={{ fontWeight: 700, color: COLORS.green }}>Diterima ASABRI (NAT):</span>
+                          <span style={{ fontWeight: 800, color: COLORS.green, textAlign: "right" }}>
+                            {fmt(activeMonth.imbalJasaDiterima)}
+                          </span>
+                        </div>
+                      </div>
+                    )}
+                  </>
+                );
+              })()}
+
+              <div>
+                <label style={{ fontSize: 12, fontWeight: 700, color: COLORS.gray700, display: "block", marginBottom: 4 }}>
+                  Perihal
+                </label>
+                <textarea
+                  rows={2}
+                  required
+                  value={billingForm.perihal}
+                  onChange={(e) => setBillingForm({ ...billingForm, perihal: e.target.value })}
+                  style={{
+                    width: "100%",
+                    padding: "8px 10px",
+                    borderRadius: 7,
+                    border: `1px solid ${COLORS.gray300}`,
+                    fontSize: 12.5,
+                    fontFamily: "inherit",
+                    boxSizing: "border-box",
+                  }}
+                />
+              </div>
+
+              <div>
+                <label style={{ fontSize: 12, fontWeight: 700, color: COLORS.gray700, display: "block", marginBottom: 4 }}>
+                  Lampiran
+                </label>
+                <input
+                  type="text"
+                  required
+                  value={billingForm.lampiran}
+                  onChange={(e) => setBillingForm({ ...billingForm, lampiran: e.target.value })}
+                  style={{
+                    width: "100%",
+                    padding: "8px 10px",
+                    borderRadius: 7,
+                    border: `1px solid ${COLORS.gray300}`,
+                    fontSize: 12.5,
+                    boxSizing: "border-box",
+                  }}
+                />
+              </div>
+
+              <div
+                style={{
+                  border: `1px solid ${COLORS.gray200}`,
+                  borderRadius: 10,
+                  padding: 12,
+                  background: "#F8FAFC",
+                  display: "flex",
+                  flexDirection: "column",
+                  gap: 10,
+                }}
+              >
+                <div style={{ fontSize: 11.5, fontWeight: 800, color: "#1E3A8A", textTransform: "uppercase" }}>
+                  Tanda Tangan Pejabat
+                </div>
+                <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10 }}>
+                  <div>
+                    <label style={{ fontSize: 11.5, fontWeight: 700, color: COLORS.gray700, display: "block", marginBottom: 4 }}>
+                      Nama Pejabat
+                    </label>
+                    <input
+                      type="text"
+                      required
+                      value={billingForm.pejabat}
+                      onChange={(e) => setBillingForm({ ...billingForm, pejabat: e.target.value })}
+                      style={{ width: "100%", padding: "7px 10px", borderRadius: 6, border: `1px solid ${COLORS.gray300}`, fontSize: 12, boxSizing: "border-box" }}
+                    />
+                  </div>
+                  <div>
+                    <label style={{ fontSize: 11.5, fontWeight: 700, color: COLORS.gray700, display: "block", marginBottom: 4 }}>
+                      NPP / NIP
+                    </label>
+                    <input
+                      type="text"
+                      value={billingForm.nppPejabat}
+                      onChange={(e) => setBillingForm({ ...billingForm, nppPejabat: e.target.value })}
+                      style={{ width: "100%", padding: "7px 10px", borderRadius: 6, border: `1px solid ${COLORS.gray300}`, fontSize: 12, fontFamily: "monospace", boxSizing: "border-box" }}
+                    />
+                  </div>
+                </div>
+                <div>
+                  <label style={{ fontSize: 11.5, fontWeight: 700, color: COLORS.gray700, display: "block", marginBottom: 4 }}>
+                    Jabatan Pejabat
+                  </label>
+                  <input
+                    type="text"
+                    required
+                    value={billingForm.jabatan}
+                    onChange={(e) => setBillingForm({ ...billingForm, jabatan: e.target.value })}
+                    style={{ width: "100%", padding: "7px 10px", borderRadius: 6, border: `1px solid ${COLORS.gray300}`, fontSize: 12, boxSizing: "border-box" }}
+                  />
+                </div>
+              </div>
+
+              <div style={{ display: "flex", justifyContent: "flex-end", gap: 8, marginTop: 4 }}>
+                <Btn type="button" variant="outline" onClick={() => setBillingModalOpen(false)}>
+                  Batal
+                </Btn>
+                <Btn type="submit" variant="primary">
+                  <FileText size={14} /> Terbitkan Surat Tagihan
+                </Btn>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {/* Notice Toast */}
+      {notice && (
+        <div
+          style={{
+            background: "#ECFDF5",
+            border: "1px solid #A7F3D0",
+            color: "#065F46",
+            padding: "10px 14px",
+            borderRadius: 10,
+            fontSize: 12.5,
+            fontWeight: 600,
+            marginBottom: 14,
+            display: "flex",
+            justifyContent: "space-between",
+            alignItems: "center",
+          }}
+        >
+          <span style={{ display: "inline-flex", alignItems: "center", gap: 8 }}>
+            <CheckCircle2 size={16} color="#059669" />
+            {notice}
+          </span>
+          <button
+            onClick={() => setNotice(null)}
+            style={{ border: "none", background: "none", cursor: "pointer", color: "#065F46", fontWeight: 700 }}
+          >
+            ✕
+          </button>
+        </div>
+      )}
+
       {/* Header Bar */}
       <div
         style={{
@@ -984,11 +1451,11 @@ export const TaspenImbalJasa = () => {
         </div>
       </div>
 
-      {/* TAB NAVIGATION: HANYA 2 TAB (TPB & TDS) */}
+      {/* TAB NAVIGATION LEVEL 1: TPB & TDS */}
       <div
         style={{
           borderBottom: `2px solid ${COLORS.gray200}`,
-          marginBottom: 20,
+          marginBottom: 14,
           display: "flex",
           justifyContent: "space-between",
           alignItems: "flex-end",
@@ -1054,6 +1521,70 @@ export const TaspenImbalJasa = () => {
         </div>
       </div>
 
+      {/* SUB-TAB LEVEL 2: LIST PESERTA TERDAFTAR POLIS vs LIST TAGIHAN IMBAL JASA (PER PERIODE BULAN) */}
+      <div
+        style={{
+          display: "flex",
+          justifyContent: "space-between",
+          alignItems: "center",
+          flexWrap: "wrap",
+          gap: 10,
+          marginBottom: 14,
+        }}
+      >
+        <div
+          style={{
+            display: "inline-flex",
+            background: COLORS.gray100,
+            padding: 4,
+            borderRadius: 10,
+            gap: 4,
+          }}
+        >
+          {[
+            { id: "peserta", label: `1. Peserta Terdaftar Polis (${activeTab.toUpperCase()})` },
+            { id: "tagihan", label: `2. Tagihan Imbal Jasa (Total Per Bulan)` },
+          ].map((st) => {
+            const active = subTab === st.id;
+            return (
+              <button
+                key={st.id}
+                onClick={() => setSubTab(st.id)}
+                style={{
+                  padding: "7px 14px",
+                  borderRadius: 8,
+                  border: "none",
+                  cursor: "pointer",
+                  fontSize: 12.5,
+                  fontWeight: active ? 700 : 600,
+                  background: active ? COLORS.white : "transparent",
+                  color: active ? COLORS.blue : COLORS.gray600,
+                  boxShadow: active ? "0 1px 2px rgba(15,23,42,0.08)" : "none",
+                  transition: "all 0.15s ease",
+                }}
+              >
+                {st.label}
+              </button>
+            );
+          })}
+        </div>
+
+        <div style={{ display: "flex", alignItems: "center", gap: 10, flexWrap: "wrap" }}>
+          <span style={{ fontSize: 12, color: COLORS.gray500 }}>
+            {subTab === "peserta"
+              ? `Menampilkan daftar peserta terdaftar polis program ${activeTab.toUpperCase()}`
+              : `Penagihan imbal jasa ditotal per periode bulan (1 baris = 1 tagihan bulanan)`}
+          </span>
+          <Btn
+            size="sm"
+            variant="primary"
+            onClick={() => handleOpenBillingModal(filterBulan)}
+          >
+            <FileText size={13} /> Buat Surat Tagihan ({filterBulan !== "Semua" ? filterBulan : "Per Bulan"})
+          </Btn>
+        </div>
+      </div>
+
       {/* Stat Cards Tab Aktif */}
       <div style={{ display: "flex", gap: 14, flexWrap: "wrap", marginBottom: 16 }}>
         <StatCard
@@ -1104,14 +1635,16 @@ export const TaspenImbalJasa = () => {
       >
         {/* Sisi Kiri: Filter Dropdowns */}
         <div style={{ display: "flex", gap: 10, alignItems: "flex-end", flexWrap: "wrap" }}>
-          <div style={{ minWidth: 140 }}>
-            <Select
-              label="Bulan Periode"
-              value={filterBulan}
-              onChange={setFilterBulan}
-              options={["Semua", "Juni 2026", "Juli 2026"]}
-            />
-          </div>
+          {subTab === "peserta" && (
+            <div style={{ minWidth: 155 }}>
+              <Select
+                label="Periode Bulan"
+                value={filterBulan}
+                onChange={setFilterBulan}
+                options={BULAN_PERIODE_LIST}
+              />
+            </div>
+          )}
           <div style={{ minWidth: 165 }}>
             <Select
               label="Status Penerimaan"
@@ -1233,7 +1766,7 @@ export const TaspenImbalJasa = () => {
         </div>
       </div>
 
-      {/* TABEL LENGKAP 15 KOLOM SPESIFIKASI BRD UNTUK TPB & TDS */}
+      {/* TABEL: PESERTA TERDAFTAR POLIS vs TAGIHAN IMBAL JASA PER PERIODE BULAN */}
       <div
         style={{
           background: COLORS.white,
@@ -1243,8 +1776,97 @@ export const TaspenImbalJasa = () => {
           boxShadow: "0 1px 3px rgba(15,23,42,0.04)",
         }}
       >
-        {activeComputedList.length === 0 ? (
-          <NoData message={`Tidak ada data polis ${activeTab.toUpperCase()} yang sesuai dengan filter.`} />
+        {(subTab === "tagihan" ? monthlyBillingRows.length === 0 : activeComputedList.length === 0) ? (
+          <NoData
+            message={
+              subTab === "tagihan"
+                ? `Tidak ada tagihan imbal jasa ${activeTab.toUpperCase()} yang sesuai dengan filter.`
+                : `Tidak ada data peserta polis ${activeTab.toUpperCase()} yang sesuai dengan filter.`
+            }
+          />
+        ) : subTab === "peserta" ? (
+          <div
+            style={{
+              overflowX: "auto",
+              borderRadius: 8,
+              border: `1px solid ${COLORS.gray300}`,
+              maxHeight: "68vh",
+            }}
+          >
+            <table style={{ width: "100%", borderCollapse: "collapse", fontSize: 12, whiteSpace: "nowrap" }}>
+              <thead style={{ position: "sticky", top: 0, zIndex: 10, background: "#F1F5F9" }}>
+                <tr style={{ borderBottom: `2px solid ${COLORS.gray300}` }}>
+                  <th style={{ padding: "10px 12px", textAlign: "center", fontWeight: 800, color: COLORS.gray700, borderRight: `1px solid ${COLORS.gray200}` }}>No.</th>
+                  <th style={{ padding: "10px 12px", textAlign: "left", fontWeight: 800, color: COLORS.gray700, borderRight: `1px solid ${COLORS.gray200}` }}>Bulan</th>
+                  <th style={{ padding: "10px 14px", textAlign: "left", fontWeight: 800, color: COLORS.gray900, borderRight: `1px solid ${COLORS.gray200}` }}>Peserta</th>
+                  <th style={{ padding: "10px 12px", textAlign: "left", fontWeight: 800, color: COLORS.gray700, borderRight: `1px solid ${COLORS.gray200}` }}>KPA</th>
+                  <th style={{ padding: "10px 12px", textAlign: "left", fontWeight: 800, color: COLORS.blue, borderRight: `1px solid ${COLORS.gray200}` }}>Nomor Polis</th>
+                  <th style={{ padding: "10px 12px", textAlign: "left", fontWeight: 800, color: COLORS.gray700, borderRight: `1px solid ${COLORS.gray200}` }}>Sub-Program</th>
+                  <th style={{ padding: "10px 12px", textAlign: "left", fontWeight: 800, color: COLORS.gray700, borderRight: `1px solid ${COLORS.gray200}` }}>Tanggal Polis</th>
+                  <th style={{ padding: "10px 12px", textAlign: "left", fontWeight: 800, color: COLORS.gray700, borderRight: `1px solid ${COLORS.gray200}` }}>Tanggal Bayar Polis</th>
+                  <th style={{ padding: "10px 14px", textAlign: "right", fontWeight: 800, color: COLORS.gray900, borderRight: `1px solid ${COLORS.gray200}` }}>Nominal Premi</th>
+                  <th style={{ padding: "10px 14px", textAlign: "right", fontWeight: 800, color: COLORS.blue, borderRight: `1px solid ${COLORS.gray200}` }}>
+                    Estimasi Imbal Jasa ({activeTab === "tpb" ? tarifTPB : tarifTDS}%)
+                  </th>
+                  <th style={{ padding: "10px 12px", textAlign: "center", fontWeight: 800, color: COLORS.gray700 }}>Aksi</th>
+                </tr>
+              </thead>
+              <tbody>
+                {activeComputedList.map((row, idx) => (
+                  <tr
+                    key={row.id}
+                    style={{
+                      borderBottom: `1px solid ${COLORS.gray200}`,
+                      background: idx % 2 === 1 ? "#F8FAFC" : "#FFFFFF",
+                    }}
+                  >
+                    <td style={{ padding: "10px 12px", textAlign: "center", fontWeight: 700, color: COLORS.gray500, borderRight: `1px solid ${COLORS.gray200}` }}>
+                      {idx + 1}
+                    </td>
+                    <td style={{ padding: "10px 12px", borderRight: `1px solid ${COLORS.gray200}` }}>{row.bulan}</td>
+                    <td style={{ padding: "10px 14px", fontWeight: 700, color: COLORS.gray900, borderRight: `1px solid ${COLORS.gray200}` }}>
+                      <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
+                        <User size={13} color={COLORS.blue} />
+                        <span>{row.peserta}</span>
+                      </div>
+                    </td>
+                    <td style={{ padding: "10px 12px", fontFamily: "monospace", fontSize: 11.5, color: COLORS.gray700, borderRight: `1px solid ${COLORS.gray200}` }}>
+                      {row.ktpa}
+                    </td>
+                    <td style={{ padding: "10px 12px", fontFamily: "monospace", fontSize: 11.5, color: COLORS.blue, fontWeight: 700, borderRight: `1px solid ${COLORS.gray200}` }}>
+                      {row.noPolis}
+                    </td>
+                    <td style={{ padding: "10px 12px", borderRight: `1px solid ${COLORS.gray200}` }}>
+                      <Badge color={activeTab === "tpb" ? "orange" : "blue"}>{row.programSub}</Badge>
+                    </td>
+                    <td style={{ padding: "10px 12px", borderRight: `1px solid ${COLORS.gray200}` }}>{row.tanggalPolis}</td>
+                    <td style={{ padding: "10px 12px", borderRight: `1px solid ${COLORS.gray200}` }}>{row.tanggalBayarPolis}</td>
+                    <td style={{ padding: "10px 14px", textAlign: "right", fontWeight: 700, color: COLORS.gray900, borderRight: `1px solid ${COLORS.gray200}` }}>
+                      {fmt(row.nominalPremi)}
+                    </td>
+                    <td style={{ padding: "10px 14px", textAlign: "right", fontWeight: 700, color: COLORS.blue, borderRight: `1px solid ${COLORS.gray200}` }}>
+                      {fmt(row.imbalJasa)}
+                    </td>
+                    <td style={{ padding: "10px 12px", textAlign: "center" }}>
+                      <Btn size="xs" variant="outline" onClick={() => setDetailModal(row)}>
+                        <Eye size={12} /> Detail
+                      </Btn>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+              <tfoot style={{ background: "#F1F5F9", borderTop: `2px solid ${COLORS.gray300}` }}>
+                <tr style={{ fontWeight: 800 }}>
+                  <td colSpan={8} style={{ padding: "11px 14px", textAlign: "right", color: COLORS.gray700 }}>
+                    TOTAL ({activeComputedList.length} PESERTA TERDAFTAR POLIS):
+                  </td>
+                  <td style={{ padding: "11px 14px", textAlign: "right", color: COLORS.gray900 }}>{fmt(agg.totalPremi)}</td>
+                  <td style={{ padding: "11px 14px", textAlign: "right", color: COLORS.blue }}>{fmt(agg.totalImbalJasa)}</td>
+                  <td />
+                </tr>
+              </tfoot>
+            </table>
+          </div>
         ) : (
           <div
             style={{
@@ -1257,74 +1879,42 @@ export const TaspenImbalJasa = () => {
             <table style={{ width: "100%", borderCollapse: "collapse", fontSize: 12, whiteSpace: "nowrap" }}>
               <thead style={{ position: "sticky", top: 0, zIndex: 10, background: "#F1F5F9" }}>
                 <tr style={{ borderBottom: `2px solid ${COLORS.gray300}` }}>
-                  {/* 1. No */}
-                  <th style={{ padding: "10px 12px", textAlign: "center", fontWeight: 800, color: COLORS.gray700, borderRight: `1px solid ${COLORS.gray300}`, background: "#E2E8F0", position: "sticky", left: 0, zIndex: 11 }}>
-                    No.
-                  </th>
-                  {/* 2. Bulan */}
-                  <th style={{ padding: "10px 12px", textAlign: "left", fontWeight: 800, color: COLORS.gray700, borderRight: `1px solid ${COLORS.gray200}` }}>
-                    Bulan
-                  </th>
-                  {/* 3. Peserta */}
-                  <th style={{ padding: "10px 14px", textAlign: "left", fontWeight: 800, color: COLORS.gray900, borderRight: `1px solid ${COLORS.gray300}`, background: "#E2E8F0", position: "sticky", left: 45, zIndex: 11 }}>
-                    Peserta
-                  </th>
-                  {/* 4. KPA */}
-                  <th style={{ padding: "10px 12px", textAlign: "left", fontWeight: 800, color: COLORS.gray700, borderRight: `1px solid ${COLORS.gray200}` }}>
-                    KPA
-                  </th>
-                  {/* 5. Nominal (Premi) */}
-                  <th style={{ padding: "10px 14px", textAlign: "right", fontWeight: 800, color: COLORS.gray900, background: "#EFF6FF", borderRight: `1px solid ${COLORS.gray200}` }}>
-                    Nominal
-                  </th>
-                  {/* 6. Nomor Polis */}
-                  <th style={{ padding: "10px 12px", textAlign: "left", fontWeight: 800, color: COLORS.blue, borderRight: `1px solid ${COLORS.gray200}` }}>
-                    Nomor Polis
-                  </th>
-                  {/* 7. Tanggal Polis */}
-                  <th style={{ padding: "10px 12px", textAlign: "left", fontWeight: 800, color: COLORS.gray700, borderRight: `1px solid ${COLORS.gray200}` }}>
-                    Tanggal Polis
-                  </th>
-                  {/* 8. Tanggal Bayar Polis */}
-                  <th style={{ padding: "10px 12px", textAlign: "left", fontWeight: 800, color: COLORS.gray700, borderRight: `1px solid ${COLORS.gray200}` }}>
-                    Tanggal Bayar Polis
-                  </th>
-                  {/* 9. Imbal Jasa (Tarif) */}
+                  <th style={{ padding: "10px 12px", textAlign: "center", fontWeight: 800, color: COLORS.gray700, borderRight: `1px solid ${COLORS.gray200}` }}>No.</th>
+                  <th style={{ padding: "10px 14px", textAlign: "left", fontWeight: 800, color: COLORS.gray900, borderRight: `1px solid ${COLORS.gray200}` }}>Periode Bulan</th>
+                  <th style={{ padding: "10px 12px", textAlign: "left", fontWeight: 800, color: COLORS.blue, borderRight: `1px solid ${COLORS.gray200}` }}>No. Surat Tagihan</th>
+                  <th style={{ padding: "10px 12px", textAlign: "center", fontWeight: 800, color: COLORS.gray700, borderRight: `1px solid ${COLORS.gray200}` }}>Jml Polis / Peserta</th>
+                  <th style={{ padding: "10px 14px", textAlign: "right", fontWeight: 800, color: COLORS.gray900, background: "#EFF6FF", borderRight: `1px solid ${COLORS.gray200}` }}>Total Nominal Premi</th>
                   <th style={{ padding: "10px 14px", textAlign: "right", fontWeight: 800, color: COLORS.blue, background: "#EFF6FF", borderRight: `1px solid ${COLORS.gray200}` }}>
-                    Imbal Jasa (Nominal x {activeTab === "tpb" ? "3%" : "2,5%"})
+                    Imbal Jasa ({activeTab === "tpb" ? tarifTPB : tarifTDS}%)
                   </th>
-                  {/* 10. DPP 11/12 (DPP x Imbal Jasa) */}
                   <th style={{ padding: "10px 14px", textAlign: "right", fontWeight: 800, color: COLORS.gray800, background: "#F8FAFC", borderRight: `1px solid ${COLORS.gray200}` }}>
-                    DPP 11/12 (DPP x Imbal Jasa)
+                    DPP 11/12
                   </th>
-                  {/* 11. PPN (DPP X 12%) */}
                   <th style={{ padding: "10px 14px", textAlign: "right", fontWeight: 800, color: "#4F46E5", background: "#EEF2FF", borderRight: `1px solid ${COLORS.gray200}` }}>
-                    PPN (DPP X 12%)
+                    PPN ({ppnRate}%)
                   </th>
-                  {/* 12. PPH 23 (Imbal Jasa X 2%) */}
                   <th style={{ padding: "10px 14px", textAlign: "right", fontWeight: 800, color: COLORS.red, background: "#FFF1F2", borderRight: `1px solid ${COLORS.gray200}` }}>
-                    PPH 23 (Imbal Jasa X 2%)
+                    PPh 23 ({pphRate}%)
                   </th>
-                  {/* 13. Jumlah Tagihan (Imbal Jasa + PPN) */}
                   <th style={{ padding: "10px 14px", textAlign: "right", fontWeight: 800, color: COLORS.gray900, background: "#F1F5F9", borderRight: `1px solid ${COLORS.gray200}` }}>
-                    Jumlah Tagihan (Imbal Jasa + PPN)
+                    Jumlah Tagihan
                   </th>
-                  {/* 14. Imbal Jasa yang Diterima */}
                   <th style={{ padding: "10px 14px", textAlign: "right", fontWeight: 800, color: COLORS.green, background: "#ECFDF5", borderRight: `1px solid ${COLORS.gray200}` }}>
-                    Imbal Jasa yang Diterima
+                    Imbal Jasa Diterima (NAT)
                   </th>
-                  {/* 15. Tanggal Terima Imbal Jasa */}
                   <th style={{ padding: "10px 12px", textAlign: "left", fontWeight: 800, color: COLORS.gray700, borderRight: `1px solid ${COLORS.gray200}` }}>
-                    Tanggal Terima Imbal Jasa
+                    Tgl Terima
                   </th>
-                  {/* Aksi */}
+                  <th style={{ padding: "10px 12px", textAlign: "center", fontWeight: 800, color: COLORS.gray700, borderRight: `1px solid ${COLORS.gray200}` }}>
+                    Status
+                  </th>
                   <th style={{ padding: "10px 14px", textAlign: "center", fontWeight: 800, color: COLORS.gray700 }}>
                     Aksi
                   </th>
                 </tr>
               </thead>
               <tbody>
-                {activeComputedList.map((row, idx) => {
+                {monthlyBillingRows.map((row, idx) => {
                   const isEven = idx % 2 === 1;
                   return (
                     <tr
@@ -1339,87 +1929,104 @@ export const TaspenImbalJasa = () => {
                             : "#FFFFFF",
                       }}
                     >
-                      {/* 1. No */}
-                      <td style={{ padding: "10px 12px", textAlign: "center", fontWeight: 700, borderRight: `1px solid ${COLORS.gray300}`, background: isEven ? "#F1F5F9" : "#F8FAFC", position: "sticky", left: 0, zIndex: 2 }}>
-                        {row.no}
+                      <td style={{ padding: "10px 12px", textAlign: "center", fontWeight: 700, color: COLORS.gray500, borderRight: `1px solid ${COLORS.gray200}` }}>
+                        {idx + 1}
                       </td>
-                      {/* 2. Bulan */}
-                      <td style={{ padding: "10px 12px", borderRight: `1px solid ${COLORS.gray200}` }}>
-                        {row.bulan}
-                      </td>
-                      {/* 3. Peserta */}
-                      <td style={{ padding: "10px 14px", fontWeight: 700, color: COLORS.gray900, borderRight: `1px solid ${COLORS.gray300}`, background: isEven ? "#F1F5F9" : "#F8FAFC", position: "sticky", left: 45, zIndex: 2 }}>
+                      <td style={{ padding: "10px 14px", fontWeight: 800, color: COLORS.gray900, borderRight: `1px solid ${COLORS.gray200}` }}>
                         <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
-                          <User size={13} color={COLORS.blue} />
-                          <span>{row.peserta}</span>
+                          <Calendar size={14} color={COLORS.blue} />
+                          <span>{row.bulan}</span>
                         </div>
                       </td>
-                      {/* 4. KPA */}
-                      <td style={{ padding: "10px 12px", fontFamily: "monospace", fontSize: 11.5, color: COLORS.gray700, borderRight: `1px solid ${COLORS.gray200}` }}>
-                        {row.ktpa}
+                      <td style={{ padding: "10px 12px", fontFamily: "monospace", fontSize: 11.5, fontWeight: 700, color: COLORS.blue, borderRight: `1px solid ${COLORS.gray200}` }}>
+                        {row.noSurat || "—"}
                       </td>
-                      {/* 5. Nominal */}
+                      <td style={{ padding: "10px 12px", textAlign: "center", borderRight: `1px solid ${COLORS.gray200}` }}>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setFilterBulan(row.bulan);
+                            setSubTab("peserta");
+                          }}
+                          style={{
+                            border: `1px solid ${COLORS.gray200}`,
+                            background: "#EFF6FF",
+                            color: COLORS.blue,
+                            borderRadius: 12,
+                            padding: "3px 10px",
+                            fontSize: 11.5,
+                            fontWeight: 700,
+                            cursor: "pointer",
+                          }}
+                          title={`Klik untuk melihat ${row.jumlahPolis} peserta terdaftar di ${row.bulan}`}
+                        >
+                          {row.jumlahPolis} Polis
+                        </button>
+                      </td>
                       <td style={{ padding: "10px 14px", textAlign: "right", fontWeight: 700, color: COLORS.gray900, borderRight: `1px solid ${COLORS.gray200}` }}>
                         {fmt(row.nominalPremi)}
                       </td>
-                      {/* 6. Nomor Polis */}
-                      <td style={{ padding: "10px 12px", fontFamily: "monospace", fontSize: 11.5, color: COLORS.blue, fontWeight: 700, borderRight: `1px solid ${COLORS.gray200}` }}>
-                        {row.noPolis}
-                      </td>
-                      {/* 7. Tanggal Polis */}
-                      <td style={{ padding: "10px 12px", borderRight: `1px solid ${COLORS.gray200}` }}>
-                        {row.tanggalPolis}
-                      </td>
-                      {/* 8. Tanggal Bayar Polis */}
-                      <td style={{ padding: "10px 12px", borderRight: `1px solid ${COLORS.gray200}` }}>
-                        {row.tanggalBayarPolis}
-                      </td>
-                      {/* 9. Imbal Jasa */}
                       <td style={{ padding: "10px 14px", textAlign: "right", fontWeight: 700, color: COLORS.blue, borderRight: `1px solid ${COLORS.gray200}` }}>
                         {fmt(row.imbalJasa)}
                       </td>
-                      {/* 10. DPP */}
                       <td style={{ padding: "10px 14px", textAlign: "right", fontWeight: 600, color: COLORS.gray700, borderRight: `1px solid ${COLORS.gray200}` }}>
                         {fmt(row.dpp)}
                       </td>
-                      {/* 11. PPN 12% */}
                       <td style={{ padding: "10px 14px", textAlign: "right", fontWeight: 600, color: "#4F46E5", borderRight: `1px solid ${COLORS.gray200}` }}>
                         +{fmt(row.ppn)}
                       </td>
-                      {/* 12. PPh 23 */}
                       <td style={{ padding: "10px 14px", textAlign: "right", fontWeight: 600, color: COLORS.red, borderRight: `1px solid ${COLORS.gray200}` }}>
                         -{fmt(row.pph23)}
                       </td>
-                      {/* 13. Jumlah Tagihan */}
                       <td style={{ padding: "10px 14px", textAlign: "right", fontWeight: 700, color: COLORS.gray900, borderRight: `1px solid ${COLORS.gray200}` }}>
                         {fmt(row.jumlahTagihan)}
                       </td>
-                      {/* 14. Imbal Jasa yang Diterima */}
                       <td style={{ padding: "10px 14px", textAlign: "right", fontWeight: 800, color: COLORS.green, borderRight: `1px solid ${COLORS.gray200}` }}>
                         {fmt(row.imbalJasaDiterima)}
                       </td>
-                      {/* 15. Tanggal Terima Imbal Jasa */}
                       <td style={{ padding: "10px 12px", borderRight: `1px solid ${COLORS.gray200}` }}>
                         {row.tanggalTerima !== "—" ? (
                           <span style={{ fontWeight: 600, color: COLORS.green }}>{row.tanggalTerima}</span>
                         ) : (
-                          <span style={{ color: COLORS.orange, fontWeight: 700 }}>Menunggu Pembayaran</span>
+                          <span style={{ color: COLORS.orange, fontWeight: 700 }}>Menunggu</span>
                         )}
                       </td>
-                      {/* Aksi */}
+                      <td style={{ padding: "10px 12px", textAlign: "center", borderRight: `1px solid ${COLORS.gray200}` }}>
+                        <Badge
+                          color={
+                            row.status === "Diterima"
+                              ? "green"
+                              : row.status === "Sebagian Diterima"
+                              ? "blue"
+                              : "amber"
+                          }
+                        >
+                          {row.status}
+                        </Badge>
+                      </td>
                       <td style={{ padding: "10px 12px", textAlign: "center" }}>
                         <div style={{ display: "flex", gap: 6, justifyContent: "center" }}>
                           <Btn
                             size="xs"
                             variant="outline"
-                            onClick={() => setDetailModal(row)}
+                            onClick={() => {
+                              setFilterBulan(row.bulan);
+                              setSubTab("peserta");
+                            }}
                           >
-                            <Eye size={12} /> Detail
+                            <Eye size={12} /> Peserta
                           </Btn>
                           <Btn
                             size="xs"
                             variant="outline"
-                            onClick={() => handleCetakTagihan(row)}
+                            onClick={() =>
+                              handleCetakTagihan({
+                                ...row,
+                                peserta: `Rekapitulasi ${row.jumlahPolis} Polis (${row.bulan})`,
+                                ktpa: `${activeTab.toUpperCase()}-${row.bulan}`,
+                                noPolis: `${row.jumlahPolis} Polis Terdaftar`,
+                              })
+                            }
                           >
                             <FileText size={12} /> Cetak
                           </Btn>
@@ -1429,35 +2036,33 @@ export const TaspenImbalJasa = () => {
                   );
                 })}
               </tbody>
-              {/* FOOTER TOTAL TABLE */}
               <tfoot style={{ background: "#F1F5F9", borderTop: `2px solid ${COLORS.gray300}` }}>
                 <tr style={{ fontWeight: 800 }}>
                   <td colSpan={4} style={{ padding: "12px 14px", textAlign: "right", color: COLORS.gray700 }}>
-                    TOTAL REKAPITULASI {activeTab.toUpperCase()}:
+                    TOTAL ({monthlyBillingRows.length} PERIODE BULAN):
                   </td>
                   <td style={{ padding: "12px 14px", textAlign: "right", color: COLORS.gray900 }}>
-                    {fmt(agg.totalPremi)}
+                    {fmt(monthlyBillingRows.reduce((a, b) => a + b.nominalPremi, 0))}
                   </td>
-                  <td colSpan={3} style={{ padding: "12px 14px" }}></td>
                   <td style={{ padding: "12px 14px", textAlign: "right", color: COLORS.blue }}>
-                    {fmt(agg.totalImbalJasa)}
+                    {fmt(monthlyBillingRows.reduce((a, b) => a + b.imbalJasa, 0))}
                   </td>
                   <td style={{ padding: "12px 14px", textAlign: "right", color: COLORS.gray700 }}>
-                    {fmt(agg.totalDPP)}
+                    {fmt(monthlyBillingRows.reduce((a, b) => a + b.dpp, 0))}
                   </td>
                   <td style={{ padding: "12px 14px", textAlign: "right", color: "#4F46E5" }}>
-                    {fmt(agg.totalPPN)}
+                    {fmt(monthlyBillingRows.reduce((a, b) => a + b.ppn, 0))}
                   </td>
                   <td style={{ padding: "12px 14px", textAlign: "right", color: COLORS.red }}>
-                    {fmt(agg.totalPPh23)}
+                    {fmt(monthlyBillingRows.reduce((a, b) => a + b.pph23, 0))}
                   </td>
                   <td style={{ padding: "12px 14px", textAlign: "right", color: COLORS.gray900 }}>
-                    {fmt(agg.totalTagihan)}
+                    {fmt(monthlyBillingRows.reduce((a, b) => a + b.jumlahTagihan, 0))}
                   </td>
                   <td style={{ padding: "12px 14px", textAlign: "right", color: COLORS.green, fontSize: 13 }}>
-                    {fmt(agg.totalDiterima)}
+                    {fmt(monthlyBillingRows.reduce((a, b) => a + b.imbalJasaDiterima, 0))}
                   </td>
-                  <td colSpan={2} style={{ padding: "12px 14px" }}></td>
+                  <td colSpan={3} style={{ padding: "12px 14px" }}></td>
                 </tr>
               </tfoot>
             </table>

@@ -113,6 +113,7 @@ export const MENU = [
             children: [
               { id: "imbaljasa_auth_rekap", label: "Rekap Pembayaran Pensiun" },
               { id: "imbaljasa_auth_tagihan", label: "Tagihan Imbal Jasa" },
+              { id: "imbaljasa_auth_denda", label: "Monitoring Denda Keterlambatan" },
             ],
           },
           { id: "tlimbaljasa", label: "Imbal Jasa Taspen Life" },

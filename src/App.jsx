@@ -53,6 +53,7 @@ const PAGES = {
   imbaljasa_auth: { title: "Tagihan Imbal Jasa — Authentikasi Digital", component: () => <TagihanImbalJasa defaultTab="auth" /> },
   imbaljasa_auth_rekap: { title: "Imbal Jasa Auth Digital — Rekap Pembayaran Pensiun", component: () => <TagihanImbalJasa defaultTab="auth" defaultAuthSubTab="penyaluran" /> },
   imbaljasa_auth_tagihan: { title: "Imbal Jasa Auth Digital — Tagihan Imbal Jasa", component: () => <TagihanImbalJasa defaultTab="auth" defaultAuthSubTab="rekap_tagihan" /> },
+  imbaljasa_auth_denda: { title: "Imbal Jasa Auth Digital — Monitoring Denda Keterlambatan", component: () => <TagihanImbalJasa defaultTab="auth" defaultAuthSubTab="monitoring_denda" /> },
   tlpolis: { title: "Portofolio Polis & Premi Taspen Life", component: TaspenPolis },
   tlimbaljasa: { title: "Tagihan Imbal Jasa Taspen Life", component: TaspenImbalJasa },
   konfigurasi_manfaat: { title: "Parameter Suku Bunga", component: KonfigurasiManfaat },
